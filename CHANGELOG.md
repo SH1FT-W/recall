@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 26.12.1 – 20.12.2026
 
 - Reparatur-Hinweis „Saver ist noch installiert“: „Mehr erfahren“ führte auf den Anfang der README statt zum
   Abschnitt „From Saver“ (Anker `#migrating-from-saver` gab es nicht). Jetzt `#from-saver`; die README hat den alten
@@ -8,6 +8,7 @@
   jetzt „Marketplace (HACS)“.
 - Bedingung `recall.is_saved`: Leerzeichen um den Slot-Namen werden wie bei den Aktionen entfernt. Vorher fand
   `slot: " tv "` den mit `recall.save` (dort ohne Leerzeichen gemerkten) Slot `tv` nicht.
+- `docs/ha-annahmen.md`: getestet mit HA 2026.12.0.
 
 ## 26.11.4 – 20.11.2026
 
