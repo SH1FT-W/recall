@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 26.12.2 – 20.12.2026
 
 - Neue Aktion `recall.list_saved`: gibt alles Gemerkte als Antwortdaten zurück (`{slots, count}`, je Entität dieselben
   Felder wie das Sensor-Attribut `slots`), wahlweise nur ein `slot` und/oder bestimmte Entitäten. Nur mit Antwort
