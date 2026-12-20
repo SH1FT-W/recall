@@ -8,6 +8,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events
 
 from common import COVER, LIGHT, FakeHome, automation, call, wait
+from custom_components.recall import manager as manager_module
 
 SENSOR = "sensor.recall_saved_states"
 
@@ -345,3 +346,28 @@ async def test_entity_removed_is_ignored(hass: HomeAssistant, home: FakeHome, se
     hass.states.async_remove(COVER)
     await hass.async_block_till_done()
     assert snap(setup) is not None
+
+
+async def test_not_saved_names_other_slots(hass: HomeAssistant, home: FakeHome, setup, monkeypatch) -> None:
+    """A typo in the slot name: the response (and the debug log) names the slots that do hold something."""
+    logged: list[str] = []
+    monkeypatch.setattr(manager_module._LOGGER, "debug", lambda msg, *args: logged.append(msg % args))
+    await automation(hass, 40, slot="apple_tv")
+    result = await call(hass, "restore", slot="appletv")
+    assert result["skipped"] == [
+        {
+            "entity_id": None,
+            "reason": "not_saved",
+            "detail": "slot appletv is empty (remembered: apple_tv)",
+            "changed_by": None,
+        }
+    ]
+    assert any("Slot appletv is empty" in line for line in logged)
+    await automation(hass, 40, slot="ps5")
+    result = await call(hass, "restore", slot="ps5", entity_id=[COVER, LIGHT])
+    assert result["skipped"] == [{"entity_id": LIGHT, "reason": "not_saved", "detail": None, "changed_by": None}]
+    await hass.async_block_till_done()
+    result = await call(hass, "restore", slot="ps5", entity_id=[COVER])
+    assert result["skipped"] == [
+        {"entity_id": COVER, "reason": "not_saved", "detail": "remembered in apple_tv", "changed_by": None}
+    ]

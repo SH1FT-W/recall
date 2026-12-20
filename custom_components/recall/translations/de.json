@@ -32,7 +32,7 @@
       "message": "Keine Entitäten zum Merken ausgewählt."
     },
     "nothing_saved": {
-      "message": "Nichts gemerkt: {entity_id} gibt es nicht oder ist nicht verfügbar."
+      "message": "Nichts gemerkt. Nicht gefunden oder nicht verfügbar: {entity_id}."
     },
     "forget_nothing": {
       "message": "Zum Vergessen einen Slot, Entitäten oder beides angeben."

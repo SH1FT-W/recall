@@ -452,6 +452,8 @@ class RecallManager:
             saved.append(entity_id)
         if not snaps:
             del self.slots[slot]
+        if missing:
+            _LOGGER.debug("Not remembered in slot %s (not found or unavailable): %s", slot, ", ".join(missing))
         if saved or kept:
             self.hass.bus.async_fire(EVENT_SAVED, {ATTR_SLOT: slot, ATTR_ENTITY_ID: saved + kept}, context=context)
             self._async_changed()
@@ -515,7 +517,12 @@ class RecallManager:
     ) -> dict[str, Any]:
         snaps = self.slots.get(slot, {})
         if entity_ids is None and not snaps:
-            item = {ATTR_ENTITY_ID: None, "reason": REASON_NOT_SAVED, "detail": f"slot {slot} is empty"}
+            # Usually a typo in the slot name: name the slots that do hold something.
+            detail = f"slot {slot} is empty"
+            if self.slots:
+                detail += f" (remembered: {', '.join(sorted(self.slots))})"
+            _LOGGER.debug("Slot %s is empty, nothing to restore; remembered slots: %s", slot, sorted(self.slots))
+            item = {ATTR_ENTITY_ID: None, "reason": REASON_NOT_SAVED, "detail": detail}
             return {ATTR_SLOT: slot, "restored": [], "skipped": [{**item, "changed_by": None}]}
         targets = entity_ids if entity_ids is not None else list(snaps)
         for domain in {e.split(".", 1)[0] for e in targets if e in snaps}:
@@ -528,7 +535,7 @@ class RecallManager:
         for entity_id in targets:
             snap = snaps.get(entity_id)
             if snap is None:
-                skipped.append(_skip(entity_id, REASON_NOT_SAVED))
+                skipped.append(_skip(entity_id, REASON_NOT_SAVED, self._other_slots(entity_id)))
                 continue
             current = self.hass.states.get(entity_id)
             if not self._supported.get(snap.domain, False):
@@ -618,6 +625,11 @@ class RecallManager:
             self._async_changed()
         return {ATTR_SLOT: slot, "restored": restored, "skipped": skipped}
 
+    def _other_slots(self, entity_id: str) -> str | None:
+        """Where else the entity is remembered (detail for `not_saved`), None if nowhere."""
+        others = [name for name, snaps in sorted(self.slots.items()) if entity_id in snaps]
+        return f"remembered in {', '.join(others)}" if others else None
+
     @callback
     def _async_drop(self, slot: str, snaps: list[Snapshot]) -> list[str]:
         """Genau diese Snapshots entfernen – nicht einen, den ein paralleles `save` inzwischen ersetzt hat."""
@@ -683,7 +695,7 @@ class RecallManager:
             snap = snaps.get(entity_id)
             if snap is None:
                 continue
-            before = snap.as_dict()
+            before = _persisted(snap)
             last_change = snap.last_change
             own = ctx.id in snap.contexts or (ctx.parent_id is not None and ctx.parent_id in snap.contexts)
             moving = is_transitional(snap.domain, new.state)
@@ -705,7 +717,7 @@ class RecallManager:
                 self._async_check_change(snap, new, now)
             # Nur speichern und den Sensor schreiben, wenn sich etwas Gespeichertes geändert hat; ein neues
             # Ruhefenster (last_change) braucht nur einen neuen Termin.
-            if snap.as_dict() != before:
+            if _persisted(snap) != before:
                 changed = True
             elif snap.last_change != last_change:
                 reschedule = True
@@ -859,6 +871,17 @@ class RecallManager:
 
     def diagnostics(self) -> dict[str, Any]:
         return self._data_to_save()
+
+
+def _persisted(snap: Snapshot) -> dict[str, Any]:
+    """Stored fields that are worth a write when they change.
+
+    `changed_detail` is left out: after a manual change it follows every update of the entity (a sensor in a saved
+    area changes all the time) and is only informational; it is written with the next real change.
+    """
+    data = snap.as_dict()
+    del data["changed_detail"]
+    return data
 
 
 def _skip(entity_id: str, reason: str, detail: str | None = None, changed_by: str | None = None) -> dict[str, Any]:

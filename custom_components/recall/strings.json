@@ -32,7 +32,7 @@
       "message": "No entities selected to remember."
     },
     "nothing_saved": {
-      "message": "Nothing remembered: {entity_id} does not exist or is unavailable."
+      "message": "Nothing remembered. Not found or unavailable: {entity_id}."
     },
     "forget_nothing": {
       "message": "Choose a slot, entities or both to forget."

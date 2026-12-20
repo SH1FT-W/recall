@@ -291,6 +291,33 @@ async def test_position_updates_cause_no_writes(hass: HomeAssistant, home: FakeH
         assert hass.states.get(SENSOR).attributes["slots"]["default"][tv]["changed_manually"] is True
 
 
+async def test_ongoing_deviation_causes_no_writes(hass: HomeAssistant, home: FakeHome, setup, freezer) -> None:
+    """A remembered entity that keeps changing after a manual change (e.g. a sensor in a saved area) must not
+    save or write the sensor on every update: only the first deviation is news."""
+    power = "sensor.power"
+    hass.states.async_set(power, "100")
+    await call(hass, "save", Context(parent_id="run"), entity_id=power)
+    await wait(hass, freezer, 70)
+    manager = setup.runtime_data
+    assert manager.get("default", power).settled
+    with patch.object(manager._store, "async_delay_save", wraps=manager._store.async_delay_save) as delay_save:
+        hass.states.async_set(power, "101")
+        await hass.async_block_till_done()
+        assert delay_save.call_count == 1  # first deviation: changed_at / changed_by
+        sensor_before = hass.states.get(SENSOR)
+        for value in range(102, 120):
+            hass.states.async_set(power, str(value))
+            await hass.async_block_till_done()
+        assert delay_save.call_count == 1
+        assert hass.states.get(SENSOR).last_reported == sensor_before.last_reported
+        # The detail still follows the latest state (diagnostics), and back to expected is saved again
+        assert manager.get("default", power).changed_detail == "state: 100 → 119"
+        hass.states.async_set(power, "100")
+        await hass.async_block_till_done()
+        assert delay_save.call_count == 2
+        assert manager.get("default", power).changed_at is None
+
+
 async def test_unload_skips_write_after_delayed_save(
     hass: HomeAssistant, home: FakeHome, setup, hass_storage: dict[str, Any], freezer
 ) -> None:

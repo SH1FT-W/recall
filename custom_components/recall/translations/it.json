@@ -32,7 +32,7 @@
       "message": "Nessuna entità scelta da memorizzare."
     },
     "nothing_saved": {
-      "message": "Niente memorizzato: {entity_id} non esiste o non è disponibile."
+      "message": "Niente memorizzato. Non trovato o non disponibile: {entity_id}."
     },
     "forget_nothing": {
       "message": "Indica uno slot, delle entità o entrambi da dimenticare."

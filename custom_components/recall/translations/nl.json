@@ -32,7 +32,7 @@
       "message": "Geen entiteiten gekozen om te onthouden."
     },
     "nothing_saved": {
-      "message": "Niets onthouden: {entity_id} bestaat niet of is niet beschikbaar."
+      "message": "Niets onthouden. Niet gevonden of niet beschikbaar: {entity_id}."
     },
     "forget_nothing": {
       "message": "Kies een slot, entiteiten of allebei om te vergeten."

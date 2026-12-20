@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- `recall.restore` mit leerem Slot (meist ein Tippfehler im Namen): Das Detail nennt jetzt die Slots, in denen etwas
+  gemerkt ist (`slot appletv is empty (remembered: apple_tv)`), und das Debug-Log schreibt eine Zeile dazu. Eine
+  Entität, die nur in einem anderen Slot gemerkt ist, meldet `not_saved` mit `remembered in <slot>`.
+- `recall.save`: Entitäten, die es nicht gibt oder die nicht verfügbar sind, stehen zusätzlich im Debug-Log.
+- Fehlermeldung „Nichts gemerkt“ liest sich auch bei mehreren Entitäten richtig („Nicht gefunden oder nicht
+  verfügbar: …“), in allen sechs Sprachen.
+- Weniger Schreiben: Eine gemerkte Entität, die sich nach einem Handeingriff ständig weiter ändert (z. B. ein Sensor
+  in einem gemerkten Bereich), löste bei jeder Änderung ein Speichern von `.storage/recall.snapshots` und einen
+  Sensor-Schreibvorgang aus, nur weil das mitlaufende Detail neu war. Jetzt nur noch beim ersten Abweichen und wenn
+  sie wieder passt.
+- README und Projektseite: Hinweise zu Tippfehlern im Slot-Namen und zu Bereichen mit Sensoren; die Projektseite
+  zählt jetzt fünf statt vier Aktionen.
+
 ## 26.12.2 – 20.12.2026
 
 - Neue Aktion `recall.list_saved`: gibt alles Gemerkte als Antwortdaten zurück (`{slots, count}`, je Entität dieselben

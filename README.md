@@ -93,7 +93,7 @@ Response: `{slot, saved: [...], kept: [...], missing: [...]}`.
 | `forget` | setting (on) | Forget afterwards (also when skipped because of a manual change) |
 | `transition` | | Light fade in seconds |
 
-Response: `{slot, restored: [...], skipped: [{entity_id, reason, detail, changed_by}]}`. Reasons: `manual` (detail e.g. `current_position: 40 → 70`, `changed_by` = `user`, `automation`, `device`, `recall` or `unknown`), `moving`, `handed_over` (detail = the slot that took over), `unavailable`, `unsupported` (the domain has no `reproduce_state`) and `not_saved` (also for an empty slot).
+Response: `{slot, restored: [...], skipped: [{entity_id, reason, detail, changed_by}]}`. Reasons: `manual` (detail e.g. `current_position: 40 → 70`, `changed_by` = `user`, `automation`, `device`, `recall` or `unknown`), `moving`, `handed_over` (detail = the slot that took over), `unavailable`, `unsupported` (the domain has no `reproduce_state`) and `not_saved` (also for an empty slot; the detail names the slots that do hold something).
 
 **`recall.forget`**: slot only removes the whole slot; `entity_id` or `target` only removes these entities in every slot. An unknown slot answers `skipped: [{slot, reason: not_saved}]`.
 
@@ -292,12 +292,14 @@ States remembered by Saver are not taken over: switch automations at a moment no
 - **Buttons on the device itself** cannot be told apart from the device reporting its own travel. A change in the first seconds after `recall.save`, before the device is calm, is taken as the automation's target. Changes in the UI or by other automations are recognised at any time.
 - **A later step in a new run** of the same automation (another trigger) counts as a manual change. Call `recall.save` with `overwrite: false` right before it to register it as the automation's own.
 - **Saving an unavailable entity** is not possible (`missing` in the response).
+- **Areas, devices and labels** include everything in them. Sensors and other entities Home Assistant cannot restore are remembered as well, but a restore skips them with `unsupported`. Target the entities you move if you do not want that.
 - **Languages:** English, German, French, Dutch, Spanish and Italian. Dates in the list of remembered states follow the language of your Home Assistant installation.
 - **Lights** remembered with a colour mode but without its value come back with on/off and brightness.
 
 <details>
 <summary>Troubleshooting</summary>
 
+- **Restore did nothing.** Usually a typo in the slot name: the response has `not_saved` with a detail like `slot appletv is empty (remembered: apple_tv)`.
 - **Restore skipped although nobody touched it.** Look at `detail` in the response or the `recall_skipped` event, e.g. `current_position: 40 → 45`, and raise `tolerance` on `recall.save`.
 - **Restore happened although someone changed it.** The change probably came from the device's own button within the settling window, or `only_if_unchanged` is off.
 - **Diagnostics:** **Settings > Devices & services > Recall > three dots > Download diagnostics** shows every slot with saved, expected and current state, the settings and whether a restore would be skipped. Sensitive attributes (`access_token`, `entity_picture`, coordinates) are redacted.

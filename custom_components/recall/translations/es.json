@@ -32,7 +32,7 @@
       "message": "No se ha elegido ninguna entidad para guardar."
     },
     "nothing_saved": {
-      "message": "No se ha guardado nada: {entity_id} no existe o no está disponible."
+      "message": "No se ha guardado nada. No encontrado o no disponible: {entity_id}."
     },
     "forget_nothing": {
       "message": "Elige un slot, entidades o ambos para olvidar."

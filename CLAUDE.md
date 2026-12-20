@@ -35,7 +35,7 @@ andere Domänen nur in den Tests.
 - `restore`/`forget` in `services.yaml` ohne `target` (sonst roter Editor-Hinweis), Feld `entity_id`; Schema nimmt
   weiter alle Zielfelder.
 - Gemerkte Zustände im Options-Flow, bewusst kein Button, weil gezielt je Slot. Optionen wirken ohne Neuladen.
-- Zustands-Listener speichert nur bei Änderung eines Felds aus `Snapshot.as_dict()`; Attribut `slots` nicht im
+- Zustands-Listener speichert nur bei Änderung eines Felds aus `Snapshot.as_dict()` (außer `changed_detail`, das nur mitläuft); Attribut `slots` nicht im
   Recorder. Entladen: `async_stop` vor `async_flush`, danach ist `_async_changed` stumm (`_stopped`).
 - `create_scene` legt immer `scene.recall_<id>` an, der Slot bleibt.
 - Logo: Variante B „Lesezeichen“ in `brand/`; Quellen + Erzeuger in `docs/logo-varianten/`
