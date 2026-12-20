@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 26.12.3 – 20.12.2026
 
 - `recall.restore` mit leerem Slot (meist ein Tippfehler im Namen): Das Detail nennt jetzt die Slots, in denen etwas
   gemerkt ist (`slot appletv is empty (remembered: apple_tv)`), und das Debug-Log schreibt eine Zeile dazu. Eine
