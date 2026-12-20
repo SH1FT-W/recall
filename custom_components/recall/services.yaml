@@ -75,3 +75,14 @@ create_scene:
       example: before_movie
       selector:
         text:
+list_saved:
+  # No `target` for the same reason as restore: without entities every remembered entity is listed.
+  fields:
+    entity_id:
+      selector:
+        entity:
+          multiple: true
+    slot:
+      example: apple_tv
+      selector:
+        text:

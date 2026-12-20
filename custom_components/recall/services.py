@@ -1,4 +1,4 @@
-"""Actions recall.save / restore / forget / create_scene (registered in async_setup, with response data)."""
+"""Actions recall.save / restore / forget / create_scene / list_saved (registered in async_setup, with responses)."""
 
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ SERVICE_SAVE = "save"
 SERVICE_RESTORE = "restore"
 SERVICE_FORGET = "forget"
 SERVICE_CREATE_SCENE = "create_scene"
+SERVICE_LIST_SAVED = "list_saved"
 
 SCENE_DOMAIN = "scene"
 SCENE_SERVICE_CREATE = "create"
@@ -68,6 +69,12 @@ CREATE_SCENE_SCHEMA = vol.Schema(
         **cv.ENTITY_SERVICE_FIELDS,
         vol.Optional(ATTR_SLOT, default=DEFAULT_SLOT): SLOT,
         vol.Optional(ATTR_SCENE_ID): cv.slug,
+    }
+)
+LIST_SAVED_SCHEMA = vol.Schema(
+    {
+        **cv.ENTITY_SERVICE_FIELDS,
+        vol.Optional(ATTR_SLOT): SLOT,
     }
 )
 
@@ -169,6 +176,13 @@ def async_register_services(hass: HomeAssistant) -> None:
             )
         return {ATTR_SLOT: slot, "scene": scene_entity, ATTR_ENTITY_ID: sorted(states), "skipped": skipped}
 
+    async def list_saved(call: ServiceCall) -> ServiceResponse:
+        """Same data as the sensor attribute `slots`, but as response data (and filterable)."""
+        manager = get_manager(hass)
+        slots = manager.overview(call.data.get(ATTR_SLOT), _targets(hass, call))
+        result: dict[str, Any] = {"slots": slots, "count": sum(len(entities) for entities in slots.values())}
+        return result
+
     for name, handler, schema in (
         (SERVICE_SAVE, save, SAVE_SCHEMA),
         (SERVICE_RESTORE, restore, RESTORE_SCHEMA),
@@ -176,3 +190,6 @@ def async_register_services(hass: HomeAssistant) -> None:
         (SERVICE_CREATE_SCENE, create_scene, CREATE_SCENE_SCHEMA),
     ):
         hass.services.async_register(DOMAIN, name, handler, schema=schema, supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(
+        DOMAIN, SERVICE_LIST_SAVED, list_saved, schema=LIST_SAVED_SCHEMA, supports_response=SupportsResponse.ONLY
+    )

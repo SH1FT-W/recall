@@ -1,0 +1,246 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Recall",
+        "description": "Recall memorizza gli stati con `recall.save` e li ripristina con `recall.restore`, a meno che nel frattempo qualcuno non abbia modificato il dispositivo a mano. Non serve alcuna impostazione."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Recall è già configurato."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "saved_states": {
+        "name": "Stati memorizzati",
+        "unit_of_measurement": "entità"
+      }
+    }
+  },
+  "issues": {
+    "saver_installed": {
+      "title": "Saver è ancora installato",
+      "description": "Recall sostituisce l'integrazione Saver. Quando tutte le automazioni usano `recall.save` / `recall.restore` al posto di `saver.save_state` / `saver.restore_state`, elimina l'integrazione Saver e rimuovila dal Marketplace (HACS). Questo avviso sparirà da solo."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Recall non è configurato."
+    },
+    "no_entities": {
+      "message": "Nessuna entità scelta da memorizzare."
+    },
+    "nothing_saved": {
+      "message": "Niente memorizzato: {entity_id} non esiste o non è disponibile."
+    },
+    "forget_nothing": {
+      "message": "Indica uno slot, delle entità o entrambi da dimenticare."
+    },
+    "restore_failed": {
+      "message": "Ripristino non riuscito: {error}"
+    },
+    "scene_unavailable": {
+      "message": "Le scene non sono configurate in Home Assistant (manca scene.create)."
+    },
+    "scene_empty": {
+      "message": "Lo slot {slot} non contiene nulla che possa andare in una scena."
+    },
+    "scene_exists": {
+      "message": "{entity_id} esiste già e non è stata creata da scene.create. Scegli un altro ID scena."
+    }
+  },
+  "services": {
+    "save": {
+      "name": "Memorizza stato",
+      "description": "Memorizza lo stato attuale di entità in uno slot per poterlo ripristinare più tardi.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "Nome dello slot di memoria. Usa slot diversi per automazioni diverse, così non si sovrascrivono a vicenda."
+        },
+        "expires_after": {
+          "name": "Scade dopo",
+          "description": "Dimentica automaticamente lo stato memorizzato dopo questo tempo. Vuoto = impostazione dell'integrazione, 0 = mai."
+        },
+        "overwrite": {
+          "name": "Sovrascrivi",
+          "description": "Sostituisce uno stato già memorizzato in questo slot. Disattivato mantiene il primo stato (quello originale)."
+        },
+        "tolerance": {
+          "name": "Tolleranza",
+          "description": "Di quanto possono variare posizione, inclinazione, luminosità, velocità della ventola o volume (punti percentuali) prima che conti come modifica manuale. Vuoto = impostazione dell'integrazione."
+        }
+      }
+    },
+    "restore": {
+      "name": "Ripristina stato",
+      "description": "Ripristina lo stato memorizzato. Le entità che nel frattempo qualcuno ha modificato a mano restano come sono.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Ripristina solo queste entità. Vuoto = tutto ciò che è memorizzato nello slot. In YAML funziona anche `target` con aree, dispositivi o etichette."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Nome dello slot di memoria."
+        },
+        "only_if_unchanged": {
+          "name": "Solo se invariato",
+          "description": "Salta le entità modificate a mano o da un'altra automazione dopo che l'automazione le ha mosse. Vuoto = impostazione dell'integrazione."
+        },
+        "forget": {
+          "name": "Poi dimentica",
+          "description": "Elimina lo stato memorizzato dopo il ripristino (anche se saltato per una modifica manuale). Vuoto = impostazione dell'integrazione."
+        },
+        "transition": {
+          "name": "Transizione",
+          "description": "Tempo di dissolvenza per le luci, in secondi."
+        }
+      }
+    },
+    "forget": {
+      "name": "Dimentica stato",
+      "description": "Elimina gli stati memorizzati senza ripristinarli. Senza slot vale per tutti gli slot, senza entità per l'intero slot.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Dimentica solo queste entità. Vuoto = l'intero slot. In YAML funziona anche `target` con aree, dispositivi o etichette."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Nome dello slot di memoria."
+        }
+      }
+    },
+    "create_scene": {
+      "name": "Crea scena da uno slot",
+      "description": "Crea una scena scene.recall_… dagli stati memorizzati in uno slot, come scene.create. La scena resta fino al prossimo riavvio di Home Assistant e non viene scritta in scenes.yaml; lo slot resta invariato.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Solo queste entità. Vuoto = tutto ciò che è memorizzato nello slot."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Nome dello slot di memoria."
+        },
+        "scene_id": {
+          "name": "ID scena",
+          "description": "ID oggetto della scena (minuscole, cifre, trattini bassi), sempre con il prefisso recall_. Vuoto = il nome dello slot."
+        }
+      }
+    },
+    "list_saved": {
+      "name": "Elenca stati memorizzati",
+      "description": "Restituisce tutto ciò che è memorizzato come dati di risposta: per slot ed entità lo stato memorizzato e quello atteso, gli orari e se qualcuno l'ha modificato a mano. Gli stessi dati dell'attributo slots del sensore.",
+      "fields": {
+        "entity_id": {
+          "name": "Entità",
+          "description": "Elenca solo queste entità. Vuoto = tutte."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Elenca solo questo slot di memoria. Vuoto = tutti gli slot."
+        }
+      }
+    }
+  },
+  "conditions": {
+    "is_saved": {
+      "name": "Lo stato è memorizzato",
+      "description": "Verifica se tutte le entità di destinazione hanno uno stato memorizzato in uno slot.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "Nome dello slot di memoria."
+        },
+        "unchanged": {
+          "name": "Solo se invariato",
+          "description": "Richiede anche che nessuno abbia modificato le entità a mano da quando l'automazione le ha mosse."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Recall",
+        "menu_options": {
+          "settings": "Impostazioni predefinite",
+          "saved": "Stati memorizzati"
+        }
+      },
+      "settings": {
+        "title": "Impostazioni predefinite",
+        "description": "Questi valori valgono ogni volta che un'automazione non imposta da sé il campo in `recall.save` o `recall.restore`. Le modifiche hanno effetto subito, senza riavvio.",
+        "sections": {
+          "restore": {
+            "name": "Ripristino",
+            "description": "Cosa succede quando uno stato memorizzato viene ripristinato.",
+            "data": {
+              "only_if_unchanged": "Rispetta le modifiche manuali",
+              "forget": "Dimentica dopo il ripristino"
+            },
+            "data_description": {
+              "only_if_unchanged": "Attivo: se qualcuno ha modificato il dispositivo dopo l'automazione (a mano, nell'app o con un'altra automazione), resta così. Disattivo: viene sempre rimesso com'era.",
+              "forget": "Attivo: lo stato memorizzato viene usato una volta e poi eliminato. Disattivo: resta memorizzato e può essere ripristinato di nuovo."
+            }
+          },
+          "detection": {
+            "name": "Riconoscere le modifiche manuali",
+            "description": "Regolazione fine; i valori predefiniti vanno bene per la maggior parte di tapparelle e luci.",
+            "data": {
+              "tolerance": "Tolleranza",
+              "settle_quiet": "Tempo di quiete",
+              "settle_wait": "Attesa senza cambiamenti",
+              "settle_max": "Attesa massima"
+            },
+            "data_description": {
+              "tolerance": "Di quanto possono variare posizione, inclinazione, luminosità, velocità della ventola o volume senza contare come modifica manuale (ad es. una tapparella che si ferma al 41 % invece che al 40 %).",
+              "settle_quiet": "Dopo che l'automazione ha mosso un dispositivo, questo deve restare fermo per questo tempo. Quella posizione finale è ciò che l'automazione voleva.",
+              "settle_wait": "Se dopo la memorizzazione il dispositivo non cambia affatto, Recall aspetta questo tempo e poi considera voluto lo stato attuale.",
+              "settle_max": "I dispositivi che non si fermano mai vengono fissati al più tardi dopo questo tempo."
+            }
+          },
+          "expiry": {
+            "name": "Scadenza",
+            "description": "Gli stati memorizzati che non vengono mai ripristinati (ad es. dopo un'interruzione di corrente) vengono dimenticati automaticamente.",
+            "data": {
+              "expires_after": "Dimentica dopo"
+            },
+            "data_description": {
+              "expires_after": "Vuoto o 0 = non dimenticare mai da solo. Un'automazione può impostare un proprio valore con «Scade dopo»."
+            }
+          }
+        }
+      },
+      "saved": {
+        "title": "Stati memorizzati",
+        "description": "Memorizzato ora (⏳ = dimenticato il, ✋ = modificato a mano da allora, ↪ = passerà a quello slot):\n\n{overview}\n\nSeleziona gli slot da dimenticare. Non si muove nulla.",
+        "data": {
+          "slots": "Dimentica slot"
+        },
+        "data_description": {
+          "slots": "Gli slot scelti vengono eliminati senza ripristino."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "Recall non è caricato.",
+      "nothing_saved": "Al momento non c'è nulla di memorizzato."
+    }
+  },
+  "selector": {
+    "reason": {
+      "options": {
+        "manual": "Modificato a mano",
+        "moving": "In movimento",
+        "unavailable": "Non disponibile",
+        "not_saved": "Non memorizzato",
+        "handed_over": "Passato a un altro slot",
+        "unsupported": "Non ripristinabile"
+      }
+    }
+  }
+}

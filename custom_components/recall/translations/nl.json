@@ -1,0 +1,246 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Recall",
+        "description": "Recall onthoudt toestanden met `recall.save` en zet ze terug met `recall.restore`, tenzij iemand het apparaat intussen zelf heeft aangepast. Geen instellingen nodig."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Recall is al ingesteld."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "saved_states": {
+        "name": "Onthouden toestanden",
+        "unit_of_measurement": "entiteiten"
+      }
+    }
+  },
+  "issues": {
+    "saver_installed": {
+      "title": "Saver is nog geïnstalleerd",
+      "description": "Recall vervangt de integratie Saver. Zodra alle automatiseringen `recall.save` / `recall.restore` gebruiken in plaats van `saver.save_state` / `saver.restore_state`, verwijder je de integratie Saver en haal je haar weg uit de Marketplace (HACS). Deze melding verdwijnt dan vanzelf."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Recall is niet ingesteld."
+    },
+    "no_entities": {
+      "message": "Geen entiteiten gekozen om te onthouden."
+    },
+    "nothing_saved": {
+      "message": "Niets onthouden: {entity_id} bestaat niet of is niet beschikbaar."
+    },
+    "forget_nothing": {
+      "message": "Kies een slot, entiteiten of allebei om te vergeten."
+    },
+    "restore_failed": {
+      "message": "Terugzetten mislukt: {error}"
+    },
+    "scene_unavailable": {
+      "message": "Scènes zijn niet ingesteld in Home Assistant (scene.create ontbreekt)."
+    },
+    "scene_empty": {
+      "message": "Slot {slot} bevat niets wat in een scène past."
+    },
+    "scene_exists": {
+      "message": "{entity_id} bestaat al en is niet door scene.create gemaakt. Kies een andere scène-ID."
+    }
+  },
+  "services": {
+    "save": {
+      "name": "Toestand onthouden",
+      "description": "Onthoudt de huidige toestand van entiteiten in een slot, zodat die later teruggezet kan worden.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "Naam van het geheugenslot. Gebruik verschillende slots voor verschillende automatiseringen, dan overschrijven ze elkaar niet."
+        },
+        "expires_after": {
+          "name": "Verloopt na",
+          "description": "De onthouden toestand na deze tijd automatisch vergeten. Leeg = instelling van de integratie, 0 = nooit."
+        },
+        "overwrite": {
+          "name": "Overschrijven",
+          "description": "Een al onthouden toestand in dit slot vervangen. Uit houdt de eerste (oorspronkelijke) toestand."
+        },
+        "tolerance": {
+          "name": "Tolerantie",
+          "description": "Hoeveel positie, kanteling, helderheid, ventilatorsnelheid of volume mogen afwijken (procentpunten) voordat het als handmatige wijziging telt. Leeg = instelling van de integratie."
+        }
+      }
+    },
+    "restore": {
+      "name": "Toestand terugzetten",
+      "description": "Zet de onthouden toestand terug. Entiteiten die iemand intussen zelf heeft aangepast, blijven zoals ze zijn.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteiten",
+          "description": "Alleen deze entiteiten terugzetten. Leeg = alles wat in het slot onthouden is. In YAML werkt ook `target` met ruimtes, apparaten of labels."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Naam van het geheugenslot."
+        },
+        "only_if_unchanged": {
+          "name": "Alleen als ongewijzigd",
+          "description": "Entiteiten overslaan die na de automatisering met de hand of door een andere automatisering zijn aangepast. Leeg = instelling van de integratie."
+        },
+        "forget": {
+          "name": "Daarna vergeten",
+          "description": "De onthouden toestand na het terugzetten verwijderen (ook als die wegens een handmatige wijziging is overgeslagen). Leeg = instelling van de integratie."
+        },
+        "transition": {
+          "name": "Overgang",
+          "description": "Overgangstijd voor lampen in seconden."
+        }
+      }
+    },
+    "forget": {
+      "name": "Toestand vergeten",
+      "description": "Verwijdert onthouden toestanden zonder ze terug te zetten. Zonder slot geldt het voor alle slots, zonder entiteiten voor het hele slot.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteiten",
+          "description": "Alleen deze entiteiten vergeten. Leeg = het hele slot. In YAML werkt ook `target` met ruimtes, apparaten of labels."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Naam van het geheugenslot."
+        }
+      }
+    },
+    "create_scene": {
+      "name": "Scène maken van slot",
+      "description": "Maakt een scène scene.recall_… van de toestanden die in een slot onthouden zijn, zoals scene.create. De scène bestaat tot de volgende herstart van Home Assistant en komt niet in scenes.yaml; het slot blijft zoals het is.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteiten",
+          "description": "Alleen deze entiteiten. Leeg = alles wat in het slot onthouden is."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Naam van het geheugenslot."
+        },
+        "scene_id": {
+          "name": "Scène-ID",
+          "description": "Object-ID van de scène (kleine letters, cijfers, underscores), altijd met het voorvoegsel recall_. Leeg = de naam van het slot."
+        }
+      }
+    },
+    "list_saved": {
+      "name": "Onthouden toestanden tonen",
+      "description": "Geeft alles wat onthouden is terug als antwoorddata: per slot en entiteit de onthouden en verwachte toestand, de tijden en of iemand het met de hand heeft aangepast. Dezelfde data als het sensorattribuut slots.",
+      "fields": {
+        "entity_id": {
+          "name": "Entiteiten",
+          "description": "Alleen deze entiteiten tonen. Leeg = alle."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Alleen dit geheugenslot tonen. Leeg = alle slots."
+        }
+      }
+    }
+  },
+  "conditions": {
+    "is_saved": {
+      "name": "Toestand is onthouden",
+      "description": "Test of alle doelentiteiten een onthouden toestand in een slot hebben.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "Naam van het geheugenslot."
+        },
+        "unchanged": {
+          "name": "Alleen als ongewijzigd",
+          "description": "Ook vereisen dat niemand de entiteiten met de hand heeft aangepast sinds de automatisering ze heeft bewogen."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Recall",
+        "menu_options": {
+          "settings": "Standaardinstellingen",
+          "saved": "Onthouden toestanden"
+        }
+      },
+      "settings": {
+        "title": "Standaardinstellingen",
+        "description": "Deze waarden gelden telkens wanneer een automatisering het veld in `recall.save` of `recall.restore` niet zelf invult. Wijzigingen werken meteen, zonder herstart.",
+        "sections": {
+          "restore": {
+            "name": "Terugzetten",
+            "description": "Wat er gebeurt wanneer een onthouden toestand wordt teruggezet.",
+            "data": {
+              "only_if_unchanged": "Handmatige wijzigingen respecteren",
+              "forget": "Vergeten na terugzetten"
+            },
+            "data_description": {
+              "only_if_unchanged": "Aan: als iemand het apparaat na de automatisering heeft aangepast (met de hand, in de app of door een andere automatisering), blijft het zo. Uit: het wordt altijd teruggezet.",
+              "forget": "Aan: de onthouden toestand wordt één keer gebruikt en daarna verwijderd. Uit: hij blijft onthouden en kan opnieuw worden teruggezet."
+            }
+          },
+          "detection": {
+            "name": "Handmatige wijzigingen herkennen",
+            "description": "Fijnafstelling; de standaardwaarden passen bij de meeste zonwering en lampen.",
+            "data": {
+              "tolerance": "Tolerantie",
+              "settle_quiet": "Rusttijd",
+              "settle_wait": "Wachten zonder verandering",
+              "settle_max": "Maximaal wachten"
+            },
+            "data_description": {
+              "tolerance": "Hoeveel positie, kanteling, helderheid, ventilatorsnelheid of volume mogen afwijken zonder als handmatige wijziging te tellen (bijv. zonwering die op 41 % stopt in plaats van 40 %).",
+              "settle_quiet": "Nadat de automatisering een apparaat heeft bewogen, moet het zo lang stilstaan. Die eindstand is wat de automatisering wilde.",
+              "settle_wait": "Verandert het apparaat na het onthouden helemaal niet, dan wacht Recall zo lang en neemt daarna de huidige toestand als gewenst.",
+              "settle_max": "Apparaten die nooit tot rust komen, worden uiterlijk na deze tijd vastgelegd."
+            }
+          },
+          "expiry": {
+            "name": "Verlopen",
+            "description": "Onthouden toestanden die nooit worden teruggezet (bijv. na een stroomstoring), worden automatisch vergeten.",
+            "data": {
+              "expires_after": "Vergeten na"
+            },
+            "data_description": {
+              "expires_after": "Leeg of 0 = nooit vanzelf vergeten. Een automatisering kan met ‘Verloopt na’ een eigen waarde instellen."
+            }
+          }
+        }
+      },
+      "saved": {
+        "title": "Onthouden toestanden",
+        "description": "Nu onthouden (⏳ = wordt vergeten op, ✋ = sindsdien met de hand aangepast, ↪ = gaat over naar dat slot):\n\n{overview}\n\nVink de slots aan die je wilt vergeten. Er beweegt niets.",
+        "data": {
+          "slots": "Slots vergeten"
+        },
+        "data_description": {
+          "slots": "De gekozen slots worden verwijderd zonder terug te zetten."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "Recall is niet geladen.",
+      "nothing_saved": "Er is op dit moment niets onthouden."
+    }
+  },
+  "selector": {
+    "reason": {
+      "options": {
+        "manual": "Met de hand aangepast",
+        "moving": "In beweging",
+        "unavailable": "Niet beschikbaar",
+        "not_saved": "Niet onthouden",
+        "handed_over": "Overgedragen aan een ander slot",
+        "unsupported": "Kan niet worden teruggezet"
+      }
+    }
+  }
+}

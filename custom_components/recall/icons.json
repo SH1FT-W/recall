@@ -14,7 +14,8 @@
     "save": { "service": "mdi:bookmark-plus" },
     "restore": { "service": "mdi:history" },
     "forget": { "service": "mdi:bookmark-remove" },
-    "create_scene": { "service": "mdi:palette" }
+    "create_scene": { "service": "mdi:palette" },
+    "list_saved": { "service": "mdi:format-list-bulleted" }
   },
   "conditions": {
     "is_saved": { "condition": "mdi:bookmark-check" }

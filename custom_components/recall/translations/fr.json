@@ -1,0 +1,246 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Recall",
+        "description": "Recall mémorise des états avec `recall.save` et les rétablit avec `recall.restore`, sauf si quelqu'un a modifié l'appareil à la main entre-temps. Aucun réglage nécessaire."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Recall est déjà configuré."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "saved_states": {
+        "name": "États mémorisés",
+        "unit_of_measurement": "entités"
+      }
+    }
+  },
+  "issues": {
+    "saver_installed": {
+      "title": "Saver est encore installé",
+      "description": "Recall remplace l'intégration Saver. Dès que toutes les automatisations utilisent `recall.save` / `recall.restore` au lieu de `saver.save_state` / `saver.restore_state`, supprimez l'intégration Saver et retirez-la du Marketplace (HACS). Cet avis disparaît alors de lui-même."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Recall n'est pas configuré."
+    },
+    "no_entities": {
+      "message": "Aucune entité à mémoriser n'a été choisie."
+    },
+    "nothing_saved": {
+      "message": "Rien n'a été mémorisé : {entity_id} n'existe pas ou n'est pas disponible."
+    },
+    "forget_nothing": {
+      "message": "Indiquez un slot, des entités ou les deux pour oublier."
+    },
+    "restore_failed": {
+      "message": "Le rétablissement a échoué : {error}"
+    },
+    "scene_unavailable": {
+      "message": "Les scènes ne sont pas configurées dans Home Assistant (scene.create est absent)."
+    },
+    "scene_empty": {
+      "message": "Le slot {slot} ne contient rien qui puisse aller dans une scène."
+    },
+    "scene_exists": {
+      "message": "{entity_id} existe déjà et n'a pas été créée par scene.create. Choisissez un autre ID de scène."
+    }
+  },
+  "services": {
+    "save": {
+      "name": "Mémoriser l'état",
+      "description": "Mémorise l'état actuel d'entités dans un slot pour pouvoir le rétablir plus tard.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "Nom du slot de mémoire. Utilisez des slots différents pour des automatisations différentes afin qu'elles ne s'écrasent pas."
+        },
+        "expires_after": {
+          "name": "Expire après",
+          "description": "Oublier automatiquement l'état mémorisé après cette durée. Vide = réglage de l'intégration, 0 = jamais."
+        },
+        "overwrite": {
+          "name": "Écraser",
+          "description": "Remplacer un état déjà mémorisé dans ce slot. Désactivé conserve le premier état (l'état d'origine)."
+        },
+        "tolerance": {
+          "name": "Tolérance",
+          "description": "Écart autorisé pour la position, l'inclinaison, la luminosité, la vitesse du ventilateur ou le volume (en points de pourcentage) avant que cela compte comme une modification manuelle. Vide = réglage de l'intégration."
+        }
+      }
+    },
+    "restore": {
+      "name": "Rétablir l'état",
+      "description": "Rétablit l'état mémorisé. Les entités que quelqu'un a modifiées à la main entre-temps restent telles quelles.",
+      "fields": {
+        "entity_id": {
+          "name": "Entités",
+          "description": "Rétablir uniquement ces entités. Vide = tout ce qui est mémorisé dans le slot. En YAML, `target` avec des pièces, des appareils ou des étiquettes fonctionne aussi."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Nom du slot de mémoire."
+        },
+        "only_if_unchanged": {
+          "name": "Seulement si inchangé",
+          "description": "Ignorer les entités modifiées à la main ou par une autre automatisation après que l'automatisation les a déplacées. Vide = réglage de l'intégration."
+        },
+        "forget": {
+          "name": "Oublier ensuite",
+          "description": "Supprimer l'état mémorisé après le rétablissement (aussi quand il est ignoré à cause d'une modification manuelle). Vide = réglage de l'intégration."
+        },
+        "transition": {
+          "name": "Transition",
+          "description": "Durée du fondu pour les lumières, en secondes."
+        }
+      }
+    },
+    "forget": {
+      "name": "Oublier l'état",
+      "description": "Supprime des états mémorisés sans les rétablir. Sans slot, cela concerne tous les slots ; sans entités, le slot entier.",
+      "fields": {
+        "entity_id": {
+          "name": "Entités",
+          "description": "Oublier uniquement ces entités. Vide = le slot entier. En YAML, `target` avec des pièces, des appareils ou des étiquettes fonctionne aussi."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Nom du slot de mémoire."
+        }
+      }
+    },
+    "create_scene": {
+      "name": "Créer une scène à partir d'un slot",
+      "description": "Crée une scène scene.recall_… à partir des états mémorisés dans un slot, comme scene.create. La scène existe jusqu'au prochain redémarrage de Home Assistant et n'est pas écrite dans scenes.yaml ; le slot reste inchangé.",
+      "fields": {
+        "entity_id": {
+          "name": "Entités",
+          "description": "Uniquement ces entités. Vide = tout ce qui est mémorisé dans le slot."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Nom du slot de mémoire."
+        },
+        "scene_id": {
+          "name": "ID de scène",
+          "description": "ID d'objet de la scène (minuscules, chiffres, tirets bas), toujours préfixé par recall_. Vide = le nom du slot."
+        }
+      }
+    },
+    "list_saved": {
+      "name": "Lister les états mémorisés",
+      "description": "Renvoie tout ce qui est mémorisé comme données de réponse : par slot et par entité, l'état mémorisé et l'état attendu, les horaires et si quelqu'un l'a modifié à la main. Les mêmes données que l'attribut slots du capteur.",
+      "fields": {
+        "entity_id": {
+          "name": "Entités",
+          "description": "Lister uniquement ces entités. Vide = toutes."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Lister uniquement ce slot de mémoire. Vide = tous les slots."
+        }
+      }
+    }
+  },
+  "conditions": {
+    "is_saved": {
+      "name": "L'état est mémorisé",
+      "description": "Vérifie si toutes les entités ciblées ont un état mémorisé dans un slot.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "Nom du slot de mémoire."
+        },
+        "unchanged": {
+          "name": "Seulement si inchangé",
+          "description": "Exiger aussi que personne n'ait modifié les entités à la main depuis que l'automatisation les a déplacées."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Recall",
+        "menu_options": {
+          "settings": "Réglages par défaut",
+          "saved": "États mémorisés"
+        }
+      },
+      "settings": {
+        "title": "Réglages par défaut",
+        "description": "Ces valeurs s'appliquent chaque fois qu'une automatisation ne renseigne pas elle-même le champ dans `recall.save` ou `recall.restore`. Les modifications prennent effet immédiatement, sans redémarrage.",
+        "sections": {
+          "restore": {
+            "name": "Rétablissement",
+            "description": "Ce qui se passe quand un état mémorisé est rétabli.",
+            "data": {
+              "only_if_unchanged": "Respecter les modifications manuelles",
+              "forget": "Oublier après le rétablissement"
+            },
+            "data_description": {
+              "only_if_unchanged": "Activé : si quelqu'un a modifié l'appareil après l'automatisation (à la main, dans l'application ou par une autre automatisation), il reste tel quel. Désactivé : il est toujours remis en place.",
+              "forget": "Activé : l'état mémorisé sert une fois puis est supprimé. Désactivé : il reste mémorisé et peut être rétabli à nouveau."
+            }
+          },
+          "detection": {
+            "name": "Détection des modifications manuelles",
+            "description": "Réglage fin ; les valeurs par défaut conviennent à la plupart des volets et des lumières.",
+            "data": {
+              "tolerance": "Tolérance",
+              "settle_quiet": "Temps de repos",
+              "settle_wait": "Attente sans changement",
+              "settle_max": "Attente maximale"
+            },
+            "data_description": {
+              "tolerance": "Écart autorisé pour la position, l'inclinaison, la luminosité, la vitesse du ventilateur ou le volume sans que cela compte comme une modification manuelle (par ex. un volet qui s'arrête à 41 % au lieu de 40 %).",
+              "settle_quiet": "Après que l'automatisation a déplacé un appareil, il doit rester immobile pendant ce temps. Cette position finale est ce que voulait l'automatisation.",
+              "settle_wait": "Si l'appareil ne change pas du tout après la mémorisation, Recall attend ce temps puis considère l'état actuel comme voulu.",
+              "settle_max": "Les appareils qui ne se stabilisent jamais sont fixés au plus tard après ce délai."
+            }
+          },
+          "expiry": {
+            "name": "Expiration",
+            "description": "Les états mémorisés qui ne sont jamais rétablis (par ex. après une coupure de courant) sont oubliés automatiquement.",
+            "data": {
+              "expires_after": "Oublier après"
+            },
+            "data_description": {
+              "expires_after": "Vide ou 0 = ne jamais oublier automatiquement. Une automatisation peut fixer sa propre valeur avec « Expire après »."
+            }
+          }
+        }
+      },
+      "saved": {
+        "title": "États mémorisés",
+        "description": "Actuellement mémorisé (⏳ = oublié le, ✋ = modifié à la main depuis, ↪ = sera transmis à ce slot) :\n\n{overview}\n\nCochez les slots à oublier. Rien ne bouge.",
+        "data": {
+          "slots": "Oublier des slots"
+        },
+        "data_description": {
+          "slots": "Les slots choisis sont supprimés sans être rétablis."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "Recall n'est pas chargé.",
+      "nothing_saved": "Rien n'est mémorisé pour le moment."
+    }
+  },
+  "selector": {
+    "reason": {
+      "options": {
+        "manual": "Modifié à la main",
+        "moving": "En mouvement",
+        "unavailable": "Indisponible",
+        "not_saved": "Non mémorisé",
+        "handed_over": "Transmis à un autre slot",
+        "unsupported": "Ne peut pas être rétabli"
+      }
+    }
+  }
+}

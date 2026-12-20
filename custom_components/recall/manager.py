@@ -71,6 +71,12 @@ from .const import (
 )
 from .settings import Settings
 
+
+def local_time(value: datetime | None) -> str | None:
+    """Local time, 24 h, to the second: readable and still usable with `as_datetime` in templates."""
+    return dt_util.as_local(value).isoformat(sep=" ", timespec="seconds") if value else None
+
+
 _LOGGER = logging.getLogger(__name__)
 
 MAX_CONTEXTS = 5
@@ -364,6 +370,43 @@ class RecallManager:
     def summary(self, snap: Snapshot) -> dict[str, str | None]:
         """Kurzfassung für Sensor und Options-Menü."""
         return {"saved": describe(snap.domain, snap.saved), "expected": describe(snap.domain, snap.expected)}
+
+    def details(self, snap: Snapshot) -> dict[str, Any]:
+        """Everything about one remembered entity, for the sensor attribute `slots` and `recall.list_saved`."""
+        reason = self.manual_reason(snap)
+        manual = reason is not None and reason[0] != REASON_HANDED_OVER
+        summary = self.summary(snap)
+        return {
+            "saved_state": snap.saved["state"],
+            "saved": summary["saved"],
+            "saved_at": local_time(snap.saved_at),
+            "expires_at": local_time(snap.expires_at),
+            "settled": snap.settled,
+            "expected_state": snap.expected["state"] if snap.expected else None,
+            "expected": summary["expected"],
+            "changed_manually": manual,
+            "changed_by": self.changed_by(snap) if reason else None,
+            "changed_at": local_time(snap.changed_at) if reason else None,
+            "handed_over_to": reason[1] if reason and not manual else None,
+        }
+
+    def overview(
+        self, slot: str | None = None, entity_ids: Iterable[str] | None = None
+    ) -> dict[str, dict[str, dict[str, Any]]]:
+        """Slots sorted by name with `details()` per entity; optionally only one slot and/or some entities."""
+        wanted = set(entity_ids) if entity_ids is not None else None
+        result: dict[str, dict[str, dict[str, Any]]] = {}
+        for name, snaps in sorted(self.slots.items()):
+            if slot is not None and name != slot:
+                continue
+            entries = {
+                entity_id: self.details(snap)
+                for entity_id, snap in snaps.items()
+                if wanted is None or entity_id in wanted
+            }
+            if entries or wanted is None:
+                result[name] = entries
+        return result
 
     # ── Aktionen ──────────────────────────────────────────────────────────────
 

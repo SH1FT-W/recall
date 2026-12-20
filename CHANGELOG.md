@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Neue Aktion `recall.list_saved`: gibt alles Gemerkte als Antwortdaten zurück (`{slots, count}`, je Entität dieselben
+  Felder wie das Sensor-Attribut `slots`), wahlweise nur ein `slot` und/oder bestimmte Entitäten. Nur mit Antwort
+  aufrufbar (`response_variable`). Sensor und Aktion nutzen dieselbe Beschreibung aus `manager.py`.
+- Übersicht „Gemerkte Zustände“ im Options-Menü: Das Verfallsdatum (⏳) steht in der Form der HA-Sprache
+  (Deutsch `03.12. 07:05`, Englisch `Dec 3, 07:05`, en-GB `3 Dec 07:05`, Französisch/Spanisch/Italienisch
+  `03/12 07:05`, Niederländisch `03-12 07:05`, sonst `2026-12-03 07:05`) statt immer deutsch.
+- Neue Übersetzungen: Französisch, Niederländisch, Spanisch, Italienisch (vollständig).
+
 ## 26.12.1 – 20.12.2026
 
 - Reparatur-Hinweis „Saver ist noch installiert“: „Mehr erfahren“ führte auf den Anfang der README statt zum

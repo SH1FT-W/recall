@@ -1,0 +1,246 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Recall",
+        "description": "Recall guarda estados con `recall.save` y los restaura con `recall.restore`, salvo que alguien haya cambiado el dispositivo a mano mientras tanto. No hace falta configurar nada."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Recall ya está configurado."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "saved_states": {
+        "name": "Estados guardados",
+        "unit_of_measurement": "entidades"
+      }
+    }
+  },
+  "issues": {
+    "saver_installed": {
+      "title": "Saver sigue instalado",
+      "description": "Recall sustituye a la integración Saver. Cuando todas las automatizaciones usen `recall.save` / `recall.restore` en lugar de `saver.save_state` / `saver.restore_state`, elimina la integración Saver y quítala del Marketplace (HACS). Este aviso desaparecerá solo."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Recall no está configurado."
+    },
+    "no_entities": {
+      "message": "No se ha elegido ninguna entidad para guardar."
+    },
+    "nothing_saved": {
+      "message": "No se ha guardado nada: {entity_id} no existe o no está disponible."
+    },
+    "forget_nothing": {
+      "message": "Elige un slot, entidades o ambos para olvidar."
+    },
+    "restore_failed": {
+      "message": "No se pudo restaurar: {error}"
+    },
+    "scene_unavailable": {
+      "message": "Las escenas no están configuradas en Home Assistant (falta scene.create)."
+    },
+    "scene_empty": {
+      "message": "El slot {slot} no contiene nada que pueda ir en una escena."
+    },
+    "scene_exists": {
+      "message": "{entity_id} ya existe y no la creó scene.create. Elige otro ID de escena."
+    }
+  },
+  "services": {
+    "save": {
+      "name": "Guardar estado",
+      "description": "Guarda el estado actual de entidades en un slot para restaurarlo más tarde.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "Nombre del slot de memoria. Usa slots distintos para automatizaciones distintas y así no se sobrescriben entre sí."
+        },
+        "expires_after": {
+          "name": "Caduca tras",
+          "description": "Olvidar automáticamente el estado guardado pasado este tiempo. Vacío = ajuste de la integración, 0 = nunca."
+        },
+        "overwrite": {
+          "name": "Sobrescribir",
+          "description": "Sustituir un estado ya guardado en este slot. Desactivado conserva el primer estado (el original)."
+        },
+        "tolerance": {
+          "name": "Tolerancia",
+          "description": "Cuánto pueden variar la posición, la inclinación, el brillo, la velocidad del ventilador o el volumen (puntos porcentuales) antes de contar como cambio manual. Vacío = ajuste de la integración."
+        }
+      }
+    },
+    "restore": {
+      "name": "Restaurar estado",
+      "description": "Restaura el estado guardado. Las entidades que alguien haya cambiado a mano mientras tanto se quedan como están.",
+      "fields": {
+        "entity_id": {
+          "name": "Entidades",
+          "description": "Restaurar solo estas entidades. Vacío = todo lo guardado en el slot. En YAML también funciona `target` con áreas, dispositivos o etiquetas."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Nombre del slot de memoria."
+        },
+        "only_if_unchanged": {
+          "name": "Solo si no ha cambiado",
+          "description": "Omitir las entidades que se cambiaron a mano o mediante otra automatización después de que la automatización las moviera. Vacío = ajuste de la integración."
+        },
+        "forget": {
+          "name": "Olvidar después",
+          "description": "Eliminar el estado guardado tras restaurarlo (también si se omitió por un cambio manual). Vacío = ajuste de la integración."
+        },
+        "transition": {
+          "name": "Transición",
+          "description": "Tiempo de fundido para las luces, en segundos."
+        }
+      }
+    },
+    "forget": {
+      "name": "Olvidar estado",
+      "description": "Elimina estados guardados sin restaurarlos. Sin slot afecta a todos los slots; sin entidades, al slot entero.",
+      "fields": {
+        "entity_id": {
+          "name": "Entidades",
+          "description": "Olvidar solo estas entidades. Vacío = el slot entero. En YAML también funciona `target` con áreas, dispositivos o etiquetas."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Nombre del slot de memoria."
+        }
+      }
+    },
+    "create_scene": {
+      "name": "Crear escena desde un slot",
+      "description": "Crea una escena scene.recall_… a partir de los estados guardados en un slot, como scene.create. La escena dura hasta el próximo reinicio de Home Assistant y no se escribe en scenes.yaml; el slot no cambia.",
+      "fields": {
+        "entity_id": {
+          "name": "Entidades",
+          "description": "Solo estas entidades. Vacío = todo lo guardado en el slot."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Nombre del slot de memoria."
+        },
+        "scene_id": {
+          "name": "ID de escena",
+          "description": "ID de objeto de la escena (minúsculas, cifras, guiones bajos), siempre con el prefijo recall_. Vacío = el nombre del slot."
+        }
+      }
+    },
+    "list_saved": {
+      "name": "Listar estados guardados",
+      "description": "Devuelve todo lo guardado como datos de respuesta: por slot y entidad, el estado guardado y el esperado, las horas y si alguien lo cambió a mano. Los mismos datos que el atributo slots del sensor.",
+      "fields": {
+        "entity_id": {
+          "name": "Entidades",
+          "description": "Listar solo estas entidades. Vacío = todas."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Listar solo este slot de memoria. Vacío = todos los slots."
+        }
+      }
+    }
+  },
+  "conditions": {
+    "is_saved": {
+      "name": "El estado está guardado",
+      "description": "Comprueba si todas las entidades de destino tienen un estado guardado en un slot.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "Nombre del slot de memoria."
+        },
+        "unchanged": {
+          "name": "Solo si no ha cambiado",
+          "description": "Exigir además que nadie haya cambiado las entidades a mano desde que la automatización las movió."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Recall",
+        "menu_options": {
+          "settings": "Ajustes predeterminados",
+          "saved": "Estados guardados"
+        }
+      },
+      "settings": {
+        "title": "Ajustes predeterminados",
+        "description": "Estos valores se aplican siempre que una automatización no indique el campo por sí misma en `recall.save` o `recall.restore`. Los cambios surten efecto al momento, sin reiniciar.",
+        "sections": {
+          "restore": {
+            "name": "Restauración",
+            "description": "Qué ocurre cuando se restaura un estado guardado.",
+            "data": {
+              "only_if_unchanged": "Respetar los cambios manuales",
+              "forget": "Olvidar tras restaurar"
+            },
+            "data_description": {
+              "only_if_unchanged": "Activado: si alguien cambió el dispositivo después de la automatización (a mano, en la app o con otra automatización), se queda así. Desactivado: siempre se vuelve a poner como estaba.",
+              "forget": "Activado: el estado guardado se usa una vez y luego se elimina. Desactivado: sigue guardado y se puede volver a restaurar."
+            }
+          },
+          "detection": {
+            "name": "Detección de cambios manuales",
+            "description": "Ajuste fino; los valores predeterminados sirven para la mayoría de persianas y luces.",
+            "data": {
+              "tolerance": "Tolerancia",
+              "settle_quiet": "Tiempo de reposo",
+              "settle_wait": "Espera sin cambios",
+              "settle_max": "Espera máxima"
+            },
+            "data_description": {
+              "tolerance": "Cuánto pueden variar la posición, la inclinación, el brillo, la velocidad del ventilador o el volumen sin contar como cambio manual (p. ej., una persiana que se para en el 41 % en lugar del 40 %).",
+              "settle_quiet": "Después de que la automatización mueva un dispositivo, este debe quedarse quieto durante este tiempo. Esa posición final es lo que quería la automatización.",
+              "settle_wait": "Si el dispositivo no cambia nada después de guardar, Recall espera este tiempo y luego toma el estado actual como el deseado.",
+              "settle_max": "Los dispositivos que nunca se quedan quietos se fijan, como muy tarde, pasado este tiempo."
+            }
+          },
+          "expiry": {
+            "name": "Caducidad",
+            "description": "Los estados guardados que nunca se restauran (p. ej., tras un corte de luz) se olvidan automáticamente.",
+            "data": {
+              "expires_after": "Olvidar tras"
+            },
+            "data_description": {
+              "expires_after": "Vacío o 0 = no olvidar nunca automáticamente. Una automatización puede fijar su propio valor con «Caduca tras»."
+            }
+          }
+        }
+      },
+      "saved": {
+        "title": "Estados guardados",
+        "description": "Guardado ahora (⏳ = se olvida el, ✋ = cambiado a mano desde entonces, ↪ = pasará a ese slot):\n\n{overview}\n\nMarca los slots que quieras olvidar. No se mueve nada.",
+        "data": {
+          "slots": "Olvidar slots"
+        },
+        "data_description": {
+          "slots": "Los slots elegidos se eliminan sin restaurarlos."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "Recall no está cargado.",
+      "nothing_saved": "Ahora mismo no hay nada guardado."
+    }
+  },
+  "selector": {
+    "reason": {
+      "options": {
+        "manual": "Cambiado a mano",
+        "moving": "En movimiento",
+        "unavailable": "No disponible",
+        "not_saved": "No guardado",
+        "handed_over": "Pasado a otro slot",
+        "unsupported": "No se puede restaurar"
+      }
+    }
+  }
+}

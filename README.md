@@ -33,7 +33,7 @@ What `recall.restore` does, depending on what happened since `recall.save`:
 | The device is unavailable | skips and keeps it for a later try |
 | `only_if_unchanged: false` | restores anyway |
 
-**New in 26.11:** `recall.create_scene` turns a slot into a scene, and a renamed entity keeps its remembered states. Every change is in the [changelog](CHANGELOG.md) (German).
+**New in 26.12:** `recall.list_saved` returns everything remembered as response data, the integration speaks French, Dutch, Spanish and Italian too, and the list of remembered states shows dates the way your language writes them. Every change is in the [changelog](CHANGELOG.md) (German).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
@@ -62,6 +62,7 @@ What `recall.restore` does, depending on what happened since `recall.save`:
 | `recall.restore` | Puts the slot back and skips what was changed (see above). `forget` afterwards and a light `transition` are optional. |
 | `recall.forget` | Drops a whole slot or single entities without moving anything. |
 | `recall.create_scene` | Creates `scene.recall_<scene_id>` from a slot, like `scene.create`: dynamic until restart, the slot stays. |
+| `recall.list_saved` | Returns every remembered entity per slot as response data, optionally only one `slot` or some entities. |
 | Condition `recall.is_saved` | True when every target is remembered in the slot, with `unchanged: true` only if nobody changed it. |
 | `sensor.recall_saved_states` | Number of remembered entities. Attribute `slots` shows saved, expected and `changed_by` per entity (not recorded). |
 
@@ -105,6 +106,27 @@ Response: `{slot, restored: [...], skipped: [{entity_id, reason, detail, changed
 | `scene_id` | slot name as a slug | Always prefixed with `recall_` (not doubled), e.g. `before_movie` becomes `scene.recall_before_movie` |
 
 Response: `{slot, scene, entity_id: [...], skipped: [...]}`. The scene holds the remembered state with the attributes a restore would use and is not written to `scenes.yaml`; calling it again with the same `scene_id` replaces it. The `recall_` prefix keeps it apart from your own scenes and those of Hue & Co. Fails if nothing in the slot fits, if the `scene` integration is not loaded, or if a scene from `scenes.yaml` already uses that ID.
+
+**`recall.list_saved`** (response only, call it with `response_variable`)
+
+| Field | Default | |
+|:--|:--|:--|
+| `entity_id` (or `target`) | all | Only these entities |
+| `slot` | all slots | Only this slot |
+
+Response: `{slots: {<slot>: {<entity_id>: {...}}}, count}` with the same fields per entity as the sensor attribute `slots` below. Slots without a matching entity are left out.
+
+```yaml
+- action: recall.list_saved
+  data:
+    slot: apple_tv
+  response_variable: saved
+- if: "{{ saved.count > 0 }}"
+  then:
+    - action: persistent_notification.create
+      data:
+        message: "{{ saved.slots.apple_tv | list | join(', ') }} still waiting to be restored"
+```
 
 **Condition `recall.is_saved`**: a hand-over to another slot does not count as a change. Old-style `group.*` targets resolve to their members.
 
@@ -219,7 +241,7 @@ The PS5 remembers the blind at 70 % in `ps5` and moves it to 50 %. Then the Appl
 | `delete_after_run: false` | `forget: false` |
 | `saver.delete` | `recall.forget` |
 | "controlled by automation" helper + condition | not needed, `only_if_unchanged` is the default |
-| `saver_entity()` in templates | sensor attribute `slots` or condition `recall.is_saved` |
+| `saver_entity()` in templates | sensor attribute `slots`, `recall.list_saved` or condition `recall.is_saved` |
 | `saver.set_variable` / `saver_variable()` | not part of Recall, use an `input_text` or `input_datetime` helper |
 
 States remembered by Saver are not taken over: switch automations at a moment nothing is waiting to be restored. While Saver is still set up, Recall shows a repair notice as a reminder.
@@ -270,6 +292,7 @@ States remembered by Saver are not taken over: switch automations at a moment no
 - **Buttons on the device itself** cannot be told apart from the device reporting its own travel. A change in the first seconds after `recall.save`, before the device is calm, is taken as the automation's target. Changes in the UI or by other automations are recognised at any time.
 - **A later step in a new run** of the same automation (another trigger) counts as a manual change. Call `recall.save` with `overwrite: false` right before it to register it as the automation's own.
 - **Saving an unavailable entity** is not possible (`missing` in the response).
+- **Languages:** English, German, French, Dutch, Spanish and Italian. Dates in the list of remembered states follow the language of your Home Assistant installation.
 - **Lights** remembered with a colour mode but without its value come back with on/off and brightness.
 
 <details>

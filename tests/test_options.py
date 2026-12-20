@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from common import COVER, LIGHT, FakeHome, automation, call, wait
+from custom_components.recall.config_flow import short_time
 from custom_components.recall.const import STORAGE_KEY
 from custom_components.recall.settings import Settings
 
@@ -128,3 +130,32 @@ async def test_settings_change_writes_nothing(
     await wait(hass, freezer, 10)
     assert STORAGE_KEY not in hass_storage
     assert setup.runtime_data.settings.tolerance == 10
+
+
+def test_short_time_by_language(hass: HomeAssistant) -> None:
+    when = datetime(2026, 12, 3, 7, 5, tzinfo=dt_util.get_default_time_zone())
+    assert short_time(when, "de") == "03.12. 07:05"
+    assert short_time(when, "de-CH") == "03.12. 07:05"
+    assert short_time(when, "en") == "Dec 3, 07:05"
+    assert short_time(when, "en-GB") == "3 Dec 07:05"
+    assert short_time(when, "fr") == "03/12 07:05"
+    assert short_time(when, "es") == short_time(when, "it") == "03/12 07:05"
+    assert short_time(when, "nl") == "03-12 07:05"
+    assert short_time(when, "pt-BR") == "2026-12-03 07:05"
+
+
+async def test_overview_time_follows_language(hass: HomeAssistant, home: FakeHome, setup, freezer) -> None:
+    freezer.move_to(datetime(2026, 12, 3, 7, 5, tzinfo=dt_util.get_default_time_zone()))
+    await call(hass, "save", entity_id=LIGHT, slot="licht", expires_after={"hours": 2})
+
+    async def overview() -> str:
+        result = await hass.config_entries.options.async_init(setup.entry_id)
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "saved"})
+        text: str = result["description_placeholders"]["overview"]
+        hass.config_entries.options.async_abort(result["flow_id"])
+        return text
+
+    hass.config.language = "en"
+    assert "⏳ Dec 3, 09:05" in await overview()
+    hass.config.language = "de"
+    assert "⏳ 03.12. 09:05" in await overview()

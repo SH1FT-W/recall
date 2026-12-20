@@ -130,6 +130,20 @@
           "description": "Object ID of the scene (lower case, digits, underscores), always prefixed with recall_. Empty = the slot name."
         }
       }
+    },
+    "list_saved": {
+      "name": "List remembered states",
+      "description": "Returns everything remembered as response data: per slot and entity the saved and expected state, the times and whether someone changed it by hand. The same data as the sensor attribute slots.",
+      "fields": {
+        "entity_id": {
+          "name": "Entities",
+          "description": "List only these entities. Empty = all."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "List only this memory slot. Empty = all slots."
+        }
+      }
     }
   },
   "conditions": {

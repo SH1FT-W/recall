@@ -130,6 +130,20 @@
           "description": "Objekt-ID der Szene (Kleinbuchstaben, Ziffern, Unterstriche), immer mit Präfix recall_. Leer = der Slot-Name."
         }
       }
+    },
+    "list_saved": {
+      "name": "Gemerkte Zustände auflisten",
+      "description": "Gibt alles Gemerkte als Antwortdaten zurück: je Slot und Entität den gemerkten und erwarteten Zustand, die Zeiten und ob jemand selbst eingegriffen hat. Dieselben Daten wie das Sensor-Attribut slots.",
+      "fields": {
+        "entity_id": {
+          "name": "Entitäten",
+          "description": "Nur diese Entitäten auflisten. Leer = alle."
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Nur diesen Merk-Slot auflisten. Leer = alle Slots."
+        }
+      }
     }
   },
   "conditions": {

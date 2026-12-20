@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigFlow, ConfigFlowResult, OptionsFlow
@@ -45,6 +46,30 @@ from .const import (
 )
 
 CONF_SLOTS = "slots"
+
+# Short date + time in the options overview, by the language of the installation (hass.config.language).
+# Month names are spelled out for English only, so the result never depends on the system locale.
+_TIME_FORMATS = {
+    "de": "%d.%m. %H:%M",
+    "fr": "%d/%m %H:%M",
+    "es": "%d/%m %H:%M",
+    "it": "%d/%m %H:%M",
+    "nl": "%d-%m %H:%M",
+}
+_FALLBACK_TIME_FORMAT = "%Y-%m-%d %H:%M"
+_MONTHS_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def short_time(value: datetime, language: str) -> str:
+    """Local date and time in the usual short form of `language` (e.g. `de`, `en`, `en-GB`), 24 h."""
+    local = dt_util.as_local(value)
+    lang, _, region = language.lower().replace("_", "-").partition("-")
+    if lang == "en":
+        month = _MONTHS_EN[local.month - 1]
+        if region in ("", "us"):
+            return f"{month} {local.day}, {local:%H:%M}"
+        return f"{local.day} {month} {local:%H:%M}"
+    return local.strftime(_TIME_FORMATS.get(lang, _FALLBACK_TIME_FORMAT))
 
 
 def _number(minimum: float, maximum: float, step: float, unit: str) -> NumberSelector:
@@ -148,6 +173,7 @@ class RecallOptionsFlow(OptionsFlow):
             return self.async_abort(reason="nothing_saved")
         options: list[SelectOptionDict] = []
         lines: list[str] = []
+        language = self.hass.config.language
         for slot, snaps in sorted(manager.slots.items()):
             names = []
             for entity_id, snap in snaps.items():
@@ -159,7 +185,7 @@ class RecallOptionsFlow(OptionsFlow):
                     mark = f" ↪ {reason[1]}"
                 elif reason:
                     mark = " ✋"
-                expiry = f" ⏳ {dt_util.as_local(snap.expires_at):%d.%m. %H:%M}" if snap.expires_at else ""
+                expiry = f" ⏳ {short_time(snap.expires_at, language)}" if snap.expires_at else ""
                 names.append(f"  - {name}: {manager.summary(snap)['saved']}{expiry}{mark}")
             options.append(SelectOptionDict(value=slot, label=f"{slot} ({len(snaps)})"))
             lines.append(f"- **{slot}**\n" + "\n".join(names))
