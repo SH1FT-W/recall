@@ -21,7 +21,7 @@
   "issues": {
     "saver_installed": {
       "title": "Saver ist noch installiert",
-      "description": "Recall ersetzt die Integration Saver. Sobald alle Automationen `recall.save` / `recall.restore` statt `saver.save_state` / `saver.restore_state` nutzen, die Integration Saver löschen und in HACS entfernen. Dieser Hinweis verschwindet dann von selbst."
+      "description": "Recall ersetzt die Integration Saver. Sobald alle Automationen `recall.save` / `recall.restore` statt `saver.save_state` / `saver.restore_state` nutzen, die Integration Saver löschen und im Marketplace (HACS) entfernen. Dieser Hinweis verschwindet dann von selbst."
     }
   },
   "exceptions": {

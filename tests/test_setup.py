@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+import re
 from typing import Any
 from unittest.mock import patch
 
@@ -123,7 +125,14 @@ async def test_saver_issue(hass: HomeAssistant, home: FakeHome) -> None:
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     issues = ir.async_get(hass)
-    assert issues.async_get_issue(DOMAIN, "saver_installed")
+    issue = issues.async_get_issue(DOMAIN, "saver_installed")
+    assert issue and issue.learn_more_url
+    # The "Learn more" link must land on the migration section of the README, not on the top of the page.
+    readme = (Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8")
+    anchors = set(re.findall(r'id="([^"]+)"', readme))
+    anchors |= {re.sub(r"[^a-z0-9 -]", "", h.lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", readme, re.M)}
+    url, _, anchor = issue.learn_more_url.partition("#")
+    assert url == "https://github.com/SH1FT-W/recall" and anchor in anchors
     await hass.config_entries.async_remove(saver.entry_id)
     await hass.async_block_till_done()
     assert issues.async_get_issue(DOMAIN, "saver_installed") is None
@@ -203,6 +212,8 @@ async def test_condition(hass: HomeAssistant, home: FakeHome, setup, freezer) ->
     assert await _check(hass, unchanged) is False
     assert await _check(hass, {**cfg, "target": {"entity_id": [COVER, LIGHT]}}) is False
     assert await _check(hass, {**cfg, "target": {"area_id": "nirgends"}}) is False
+    # Same slot name as the actions: surrounding spaces are stripped there, so here too.
+    assert await _check(hass, {**cfg, "options": {"slot": " tv "}}) is True
     await hass.config_entries.async_unload(setup.entry_id)
     assert await _check(hass, cfg) is False
 

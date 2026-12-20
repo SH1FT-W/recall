@@ -13,6 +13,7 @@ import voluptuous as vol
 
 from .const import ATTR_SLOT, DEFAULT_SLOT, DOMAIN, REASON_HANDED_OVER
 from .manager import resolve_targets
+from .services import SLOT
 
 ATTR_UNCHANGED = "unchanged"
 
@@ -20,7 +21,7 @@ IS_SAVED_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_TARGET): cv.TARGET_FIELDS,
         vol.Required(CONF_OPTIONS, default={}): {
-            vol.Optional(ATTR_SLOT, default=DEFAULT_SLOT): vol.All(cv.string, vol.Length(min=1, max=64)),
+            vol.Optional(ATTR_SLOT, default=DEFAULT_SLOT): SLOT,
             vol.Optional(ATTR_UNCHANGED, default=False): cv.boolean,
         },
     }

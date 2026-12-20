@@ -80,7 +80,7 @@ def async_check_saver(hass: HomeAssistant) -> None:
             is_persistent=False,
             severity=ir.IssueSeverity.WARNING,
             translation_key=ISSUE_SAVER_INSTALLED,
-            learn_more_url="https://github.com/SH1FT-W/recall#migrating-from-saver",
+            learn_more_url="https://github.com/SH1FT-W/recall#from-saver",
         )
     else:
         ir.async_delete_issue(hass, DOMAIN, ISSUE_SAVER_INSTALLED)

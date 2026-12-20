@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Reparatur-Hinweis „Saver ist noch installiert“: „Mehr erfahren“ führte auf den Anfang der README statt zum
+  Abschnitt „From Saver“ (Anker `#migrating-from-saver` gab es nicht). Jetzt `#from-saver`; die README hat den alten
+  Anker zusätzlich, damit auch der Hinweis älterer Versionen an der richtigen Stelle landet. Im Hinweistext heißt es
+  jetzt „Marketplace (HACS)“.
+- Bedingung `recall.is_saved`: Leerzeichen um den Slot-Namen werden wie bei den Aktionen entfernt. Vorher fand
+  `slot: " tv "` den mit `recall.save` (dort ohne Leerzeichen gemerkten) Slot `tv` nicht.
+
 ## 26.11.4 – 20.11.2026
 
 - Fehlgeschlagenes Wiederherstellen mit `forget: false` (Gerät antwortet nicht) ließ die Einträge des Slots ohne

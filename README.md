@@ -209,7 +209,7 @@ The PS5 remembers the blind at 70 % in `ps5` and moves it to 50 %. Then the Appl
 
 </details>
 
-<a id="from-saver"></a>
+<a id="from-saver"></a><a id="migrating-from-saver"></a>
 ## From Saver
 
 | Saver | Recall |
