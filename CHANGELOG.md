@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.4 – 22.12.2026
+
 - Nach einem HA-Neustart oder einem Ausfall des Geräts: Steht es danach anders als erwartet, nennt `changed_by` jetzt
   `unknown` (niemand hat gesehen, wer es war) statt `device`. So stand es schon in der README, galt aber nur, wenn das
   Gerät sich vor Recall zurückgemeldet hatte.
