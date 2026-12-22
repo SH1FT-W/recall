@@ -43,7 +43,7 @@ What `recall.restore` does, depending on what happened since `recall.save`:
 1. **Install it.** Search for **Recall** under **Settings > Marketplace** (called HACS before Home Assistant 2026.11), download it and restart Home Assistant.
 2. **Add it** under **Settings > Devices & services > Add integration > Recall**. No questions asked.
 
-**Settings > Devices & services > Recall > Configure** holds the defaults (respect manual changes, forget afterwards, tolerance 3 %, calm time 15 s, expiry) and the list of remembered states, where you can forget slots without moving anything. Changes apply right away.
+**Settings > Devices & services > Recall > Configure** holds the defaults (respect manual changes, forget afterwards, tolerance 3 %, calm time 15 s, expiry) and the list of remembered states: what each slot holds, since when, and whether someone changed it meanwhile. There you can forget slots without moving anything. Changes apply right away.
 
 <details>
 <summary>Install by hand</summary>
@@ -322,7 +322,7 @@ States remembered by Saver are not taken over: switch automations at a moment no
 - **Saving an unavailable entity** is not possible (`missing` in the response). If none of the entities could be remembered, `recall.save` fails and the automation stops there; add `continue_on_error: true` to that step if the rest should run anyway.
 - **Restarts:** remembered states, expected states and expiry survive a restart. Until a device has reported back, a restore skips it as `unavailable` and keeps its state (see the example "Catch up when the device is back").
 - **Areas, devices and labels** include everything in them. Sensors and other entities Home Assistant cannot restore are remembered as well, but a restore skips them with `unsupported`. Target the entities you move if you do not want that.
-- **Languages:** English, German, French, Dutch, Spanish and Italian. Dates in the list of remembered states follow the language of your Home Assistant installation.
+- **Languages:** English, German, French, Dutch, Spanish and Italian. Dates and states in the list of remembered states follow the language of your Home Assistant installation.
 - **Lights** remembered with a colour mode but without its value come back with on/off and brightness.
 
 <details>

@@ -217,7 +217,7 @@
       },
       "saved": {
         "title": "Onthouden toestanden",
-        "description": "Nu onthouden (⏳ = wordt vergeten op, ✋ = sindsdien met de hand aangepast, ↪ = gaat over naar dat slot):\n\n{overview}\n\nVink de slots aan die je wilt vergeten. Er beweegt niets.",
+        "description": "Nu onthouden (tussen haakjes = onthouden sinds, ⏳ = wordt vergeten op, ✋ = sindsdien met de hand aangepast, ↪ = gaat over naar dat slot):\n\n{overview}\n\nVink de slots aan die je wilt vergeten. Er beweegt niets.",
         "data": {
           "slots": "Slots vergeten"
         },

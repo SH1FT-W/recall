@@ -217,7 +217,7 @@
       },
       "saved": {
         "title": "Gemerkte Zustände",
-        "description": "Zurzeit gemerkt (⏳ = wird vergessen am, ✋ = inzwischen von Hand verstellt, ↪ = geht an diesen Slot über):\n\n{overview}\n\nSlots zum Vergessen ankreuzen. Dabei bewegt sich nichts.",
+        "description": "Zurzeit gemerkt (in Klammern = gemerkt seit, ⏳ = wird vergessen am, ✋ = inzwischen von Hand verstellt, ↪ = geht an diesen Slot über):\n\n{overview}\n\nSlots zum Vergessen ankreuzen. Dabei bewegt sich nichts.",
         "data": {
           "slots": "Slots vergessen"
         },

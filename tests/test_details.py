@@ -218,7 +218,7 @@ async def test_sensor_shows_what(hass: HomeAssistant, home: FakeHome, setup, fre
     assert attrs["saved"] == "on · 80 % · 2700 K" and attrs["expires_at"]
     result = await hass.config_entries.options.async_init(setup.entry_id)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "saved"})
-    assert "spots: on · 80 % · 2700 K ⏳" in result["description_placeholders"]["overview"]
+    assert "spots: On · 80 % · 2700 K ⏳" in result["description_placeholders"]["overview"]
 
 
 async def test_sensor_times_local_24h(hass: HomeAssistant, home: FakeHome, setup, freezer) -> None:

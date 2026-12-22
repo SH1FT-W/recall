@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.const import ATTR_DEVICE_CLASS
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (
@@ -20,9 +22,11 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
 )
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
+from .compare import describe
 from .const import (
     DEFAULT_FORGET,
     DEFAULT_ONLY_IF_UNCHANGED,
@@ -44,6 +48,7 @@ from .const import (
     SECTION_EXPIRY,
     SECTION_RESTORE,
 )
+from .manager import Snapshot
 
 CONF_SLOTS = "slots"
 
@@ -130,6 +135,17 @@ def _settings_schema(options: dict[str, Any]) -> vol.Schema:
     )
 
 
+def _translated(snap: Snapshot, attributes: Mapping[str, Any], texts: dict[str, str]) -> str | None:
+    """Saved state in the words Home Assistant uses itself ("Ein · 80 %"); without a translation the raw state."""
+    prefix = f"component.{snap.domain}.entity_component"
+    state = snap.saved["state"]
+    word = texts.get(f"{prefix}.{attributes.get(ATTR_DEVICE_CLASS)}.state.{state}") or texts.get(
+        f"{prefix}._.state.{state}"
+    )
+    tilt = texts.get(f"{prefix}._.state_attributes.current_tilt_position.name", "tilt")
+    return describe(snap.domain, snap.saved, state_text=word, tilt_text=tilt)
+
+
 class RecallConfigFlow(ConfigFlow, domain=DOMAIN):
     """Kein Formular nötig – Recall braucht keine Zugangsdaten."""
 
@@ -174,6 +190,8 @@ class RecallOptionsFlow(OptionsFlow):
         options: list[SelectOptionDict] = []
         lines: list[str] = []
         language = self.hass.config.language
+        domains = {snap.domain for snaps in manager.slots.values() for snap in snaps.values()}
+        texts = await async_get_translations(self.hass, language, "entity_component", domains)
         for slot, snaps in sorted(manager.slots.items()):
             names = []
             for entity_id, snap in snaps.items():
@@ -186,9 +204,10 @@ class RecallOptionsFlow(OptionsFlow):
                 elif reason:
                     mark = " ✋"
                 expiry = f" ⏳ {short_time(snap.expires_at, language)}" if snap.expires_at else ""
-                names.append(f"  - {name}: {manager.summary(snap)['saved']}{expiry}{mark}")
+                names.append(f"  - {name}: {_translated(snap, state.attributes if state else {}, texts)}{expiry}{mark}")
             options.append(SelectOptionDict(value=slot, label=f"{slot} ({len(snaps)})"))
-            lines.append(f"- **{slot}**\n" + "\n".join(names))
+            since = short_time(min(snap.saved_at for snap in snaps.values()), language)
+            lines.append(f"- **{slot}** ({since})\n" + "\n".join(names))
         return self.async_show_form(
             step_id="saved",
             data_schema=vol.Schema(

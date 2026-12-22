@@ -217,7 +217,7 @@
       },
       "saved": {
         "title": "Estados guardados",
-        "description": "Guardado ahora (⏳ = se olvida el, ✋ = cambiado a mano desde entonces, ↪ = pasará a ese slot):\n\n{overview}\n\nMarca los slots que quieras olvidar. No se mueve nada.",
+        "description": "Guardado ahora (entre paréntesis = guardado desde, ⏳ = se olvida el, ✋ = cambiado a mano desde entonces, ↪ = pasará a ese slot):\n\n{overview}\n\nMarca los slots que quieras olvidar. No se mueve nada.",
         "data": {
           "slots": "Olvidar slots"
         },

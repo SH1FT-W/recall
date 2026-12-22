@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Übersicht „Gemerkte Zustände“ im Options-Menü: Neben jedem Slot steht, seit wann er gemerkt ist (so fallen vergessene
+  Slots auf), und die Zustände stehen in der HA-Sprache („Ein · 80 %“, „Kippstellung 30 %“ statt „on · 80 %“,
+  „tilt 30 %“). Sensor-Attribut, `recall.list_saved` und Ereignisse bleiben unverändert.
+
 ## 26.12.4 – 22.12.2026
 
 - Nach einem HA-Neustart oder einem Ausfall des Geräts: Steht es danach anders als erwartet, nennt `changed_by` jetzt

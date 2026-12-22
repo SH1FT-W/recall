@@ -266,22 +266,28 @@ def restorable_attributes(domain: str, attributes: Mapping[str, Any]) -> dict[st
     return cleaned
 
 
-def describe(domain: str, data: Mapping[str, Any] | None) -> str | None:
-    """Kurz und lesbar, was ein Zustand bedeutet (z. B. „70 % · tilt 30 %“, „on · 80 % · 2700 K“)."""
+def describe(
+    domain: str, data: Mapping[str, Any] | None, *, state_text: str | None = None, tilt_text: str = "tilt"
+) -> str | None:
+    """Kurz und lesbar, was ein Zustand bedeutet (z. B. „70 % · tilt 30 %“, „on · 80 % · 2700 K“).
+
+    `state_text` and `tilt_text` are the words shown instead of the raw state and "tilt" (translated for the UI).
+    """
     if data is None:
         return None
     state = str(data.get("state"))
     attrs: Mapping[str, Any] = data.get("attributes") or {}
+    text = state_text or state
     parts: list[str] = []
     if domain in ("cover", "valve"):
         if (position := _num(attrs.get("current_position"))) is not None:
             parts.append(f"{_fmt(position)} %")
         if (tilt := _num(attrs.get("current_tilt_position"))) is not None:
-            parts.append(f"tilt {_fmt(tilt)} %")
-        return " · ".join(parts) or state
-    parts.append(state)
+            parts.append(f"{tilt_text} {_fmt(tilt)} %")
+        return " · ".join(parts) or text
+    parts.append(text)
     if state == "off":
-        return state
+        return text
     if domain == "light":
         if (brightness := _num(attrs.get("brightness"))) is not None:
             parts.append(f"{round(brightness * 100 / 255)} %")

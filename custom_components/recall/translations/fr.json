@@ -217,7 +217,7 @@
       },
       "saved": {
         "title": "États mémorisés",
-        "description": "Actuellement mémorisé (⏳ = oublié le, ✋ = modifié à la main depuis, ↪ = sera transmis à ce slot) :\n\n{overview}\n\nCochez les slots à oublier. Rien ne bouge.",
+        "description": "Actuellement mémorisé (entre parenthèses = mémorisé depuis, ⏳ = oublié le, ✋ = modifié à la main depuis, ↪ = sera transmis à ce slot) :\n\n{overview}\n\nCochez les slots à oublier. Rien ne bouge.",
         "data": {
           "slots": "Oublier des slots"
         },

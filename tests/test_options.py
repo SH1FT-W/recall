@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+import re
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -98,7 +99,8 @@ async def test_saved_states_forget(hass: HomeAssistant, home: FakeHome, setup, f
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "saved"})
     assert result["type"] is FlowResultType.FORM
     overview = result["description_placeholders"]["overview"]
-    assert "- **apple_tv**\n  - jalousie: 100 % ✋" in overview and "**licht**\n  - spots: off" in overview
+    assert re.search(r"- \*\*apple_tv\*\* \([^)]+\)\n  - jalousie: 100 % ✋", overview)
+    assert re.search(r"- \*\*licht\*\* \([^)]+\)\n  - spots: Off", overview)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"slots": ["apple_tv"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert list(setup.runtime_data.slots) == ["licht"]
@@ -159,3 +161,27 @@ async def test_overview_time_follows_language(hass: HomeAssistant, home: FakeHom
     assert "⏳ Dec 3, 09:05" in await overview()
     hass.config.language = "de"
     assert "⏳ 03.12. 09:05" in await overview()
+
+
+async def test_overview_speaks_the_language_of_home_assistant(
+    hass: HomeAssistant, home: FakeHome, setup, freezer
+) -> None:
+    """States and "tilt" in Home Assistant's own words, the oldest save time next to the slot; unknown words stay."""
+    freezer.move_to(datetime(2026, 12, 3, 7, 5, tzinfo=dt_util.get_default_time_zone()))
+    hass.states.async_set(COVER, "open", {"current_position": 70, "current_tilt_position": 30})
+    hass.states.async_set("binary_sensor.fenster", "on", {"device_class": "window"})
+    hass.states.async_set("binary_sensor.irgendwas", "on")
+    hass.states.async_set("climate.bad", "eco_plus", {"temperature": 21})
+    await call(hass, "save", entity_id=[COVER, "binary_sensor.fenster", "climate.bad"], slot="bad")
+    freezer.tick(3600)
+    await call(hass, "save", entity_id="binary_sensor.irgendwas", slot="bad")
+    hass.config.language = "de"
+    result = await hass.config_entries.options.async_init(setup.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "saved"})
+    text = result["description_placeholders"]["overview"]
+    assert text.startswith("- **bad** (03.12. 07:05)\n")
+    assert "70 % · Kippstellung 30 %" in text
+    assert "fenster: Geöffnet" in text and "irgendwas: Ein" in text
+    assert "bad: eco_plus · 21 °" in text
+    # Templates and automations keep the untranslated text
+    assert setup.runtime_data.overview()["bad"][COVER]["saved"] == "70 % · tilt 30 %"

@@ -217,7 +217,7 @@
       },
       "saved": {
         "title": "Remembered states",
-        "description": "Currently remembered (⏳ = forgotten at, ✋ = changed by hand since then, ↪ = will be handed over to that slot):\n\n{overview}\n\nTick the slots to forget. Nothing is moved.",
+        "description": "Currently remembered (in brackets = remembered since, ⏳ = forgotten at, ✋ = changed by hand since then, ↪ = will be handed over to that slot):\n\n{overview}\n\nTick the slots to forget. Nothing is moved.",
         "data": {
           "slots": "Forget slots"
         },

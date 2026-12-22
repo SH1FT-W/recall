@@ -217,7 +217,7 @@
       },
       "saved": {
         "title": "Stati memorizzati",
-        "description": "Memorizzato ora (⏳ = dimenticato il, ✋ = modificato a mano da allora, ↪ = passerà a quello slot):\n\n{overview}\n\nSeleziona gli slot da dimenticare. Non si muove nulla.",
+        "description": "Memorizzato ora (tra parentesi = memorizzato dal, ⏳ = dimenticato il, ✋ = modificato a mano da allora, ↪ = passerà a quello slot):\n\n{overview}\n\nSeleziona gli slot da dimenticare. Non si muove nulla.",
         "data": {
           "slots": "Dimentica slot"
         },
