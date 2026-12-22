@@ -7,11 +7,9 @@ andere Domänen nur in den Tests.
 - Repo ist **öffentlich** (SH1FT-W/recall, Apache 2.0): nichts Persönliches ins Repo (keine Namen, echten Entity-IDs,
   Raum-/Slotnamen aus einer echten Installation, IPs, lokalen Pfade). Testdaten bleiben ausgedacht.
 - README, Projektseite, Release-Notizen, Issue-Texte auf Englisch; CHANGELOG und Commits wie bisher.
-- Lokal committen ok, Push und Releases nur nach Rückfrage. Prod nur auf ausdrücklichen Wunsch (nichts kopieren, kein
-  Neustart, keine Automationen umstellen). Updates kommen über HACS (GitHub-Release mit derselben Nummer wie
-  `manifest.json`, ohne „v“).
+- Prod: auch keine Automationen umstellen.
 - Jede Änderung = neue Version in `manifest.json` + CHANGELOG (die Versions-Badge im README liest die manifest.json
-  selbst). Versionen über `tools/next-version` (globale Regeln).
+  selbst).
 - `.venv` im Repo ist auch die Test-venv anderer Repos (z. B. pulse): nicht löschen oder auf andere Pakete umbauen.
 
 ## Aufbau
