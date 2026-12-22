@@ -364,7 +364,7 @@ class RecallManager:
         ]
 
     def changed_by(self, snap: Snapshot) -> str:
-        """Wer zuerst abwich; `unknown`, wenn das niemand gesehen hat (z. B. verstellt, während HA aus war)."""
+        """Wer zuerst abwich; `unknown`, wenn das niemand gesehen hat (HA war aus, Gerät nicht erreichbar)."""
         return snap.changed_by or SOURCE_UNKNOWN
 
     def summary(self, snap: Snapshot) -> dict[str, str | None]:
@@ -689,6 +689,9 @@ class RecallManager:
         entity_id = event.data["entity_id"]
         now = dt_util.utcnow()
         ctx = new.context
+        old = event.data["old_state"]
+        # First report after a restart or an outage: whatever moved the device, nobody saw it
+        unseen = old is None or not is_known(old.state)
         changed = False
         reschedule = False
         for snaps in self.slots.values():
@@ -702,10 +705,9 @@ class RecallManager:
             if not snap.settled:
                 if not own and (ctx.user_id or ctx.parent_id):
                     # Fremder Befehl, bevor die Automation fertig war: erwartet ist der letzte ruhige Zustand.
-                    old = event.data["old_state"]
                     snap.interrupted = old is not None and is_transitional(snap.domain, old.state)
                     snap.settle(snap.candidate or snap.saved)
-                    self._async_check_change(snap, new, now)
+                    self._async_check_change(snap, new, now, unseen)
                     changed = True
                     continue
                 snap.last_change = now
@@ -714,7 +716,7 @@ class RecallManager:
             elif own:
                 snap.restart_settling(now, None, new)
             elif not moving:
-                self._async_check_change(snap, new, now)
+                self._async_check_change(snap, new, now, unseen)
             # Nur speichern und den Sensor schreiben, wenn sich etwas Gespeichertes geändert hat; ein neues
             # Ruhefenster (last_change) braucht nur einen neuen Termin.
             if _persisted(snap) != before:
@@ -727,14 +729,15 @@ class RecallManager:
             self._async_schedule()
 
     @callback
-    def _async_check_change(self, snap: Snapshot, new: State, now: datetime) -> None:
+    def _async_check_change(self, snap: Snapshot, new: State, now: datetime, unseen: bool) -> None:
         reason = self.manual_reason(snap, new)
         if reason is None:
             snap.clear_change()
             return
         if snap.changed_at is None:
             snap.changed_at = now
-            snap.changed_by = self._source(snap, new.context)
+            source = self._source(snap, new.context)
+            snap.changed_by = SOURCE_UNKNOWN if unseen and source == SOURCE_DEVICE else source
         # Detail immer zum letzten Stand (nach einer Fahrt: wo es stehen blieb, nicht der Zwischenstand)
         snap.changed_detail = reason[1]
 
@@ -801,7 +804,9 @@ class RecallManager:
                 elif now >= start + self.settings.settle_max:
                     snap.settle(snap.candidate or snap.saved)
                 else:
-                    snap.last_change = now  # noch in Fahrt oder nicht erreichbar: weiter warten
+                    # Still moving or unreachable: look again later. Only the (unsaved) timer moves, nothing to write.
+                    snap.last_change = now
+                    continue
                 changed = True
         for slot, entity_ids in expired.items():
             self.async_forget(slot, entity_ids, reason="expired")

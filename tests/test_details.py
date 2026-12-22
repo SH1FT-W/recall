@@ -328,3 +328,60 @@ async def test_unload_skips_write_after_delayed_save(
     hass_storage.pop(STORAGE_KEY)
     await hass.config_entries.async_unload(setup.entry_id)
     assert STORAGE_KEY not in hass_storage
+
+
+@pytest.mark.parametrize("missing", ["not there yet", "unavailable"])
+async def test_changed_while_nobody_could_see(
+    hass: HomeAssistant, home: FakeHome, setup, freezer, missing: str
+) -> None:
+    """HA restart or an unreachable device: the device comes back elsewhere, so who moved it is unknown."""
+    await automation(hass, 40)
+    await wait(hass, freezer, 16)
+    await hass.config_entries.async_unload(setup.entry_id)
+    # After a restart most devices report only after Recall has loaded
+    if missing == "unavailable":
+        hass.states.async_set(COVER, "unavailable", {})
+    else:
+        hass.states.async_remove(COVER)
+    assert await hass.config_entries.async_setup(setup.entry_id)
+    await hass.async_block_till_done()
+    home.cover(70)
+    await hass.async_block_till_done()
+    skipped = (await call(hass, "restore", forget=False))["skipped"][0]
+    assert (skipped["reason"], skipped["changed_by"]) == ("manual", "unknown")
+    # Somebody moving it further does not change who was first; back at the expected state clears it
+    home.cover(40)
+    home.cover(80)
+    await hass.async_block_till_done()
+    assert (await call(hass, "restore"))["skipped"][0]["changed_by"] == "device"
+
+
+async def test_restart_while_device_is_away_keeps_it(hass: HomeAssistant, home: FakeHome, setup, freezer) -> None:
+    """Restarted, device still missing: a restore keeps the state, a later one brings it back."""
+    await automation(hass, 40)
+    await wait(hass, freezer, 16)
+    await hass.config_entries.async_unload(setup.entry_id)
+    hass.states.async_remove(COVER)
+    assert await hass.config_entries.async_setup(setup.entry_id)
+    await hass.async_block_till_done()
+    assert (await call(hass, "restore"))["skipped"][0]["reason"] == "unavailable"
+    home.cover(40)
+    await hass.async_block_till_done()
+    assert (await call(hass, "restore"))["restored"] == [COVER]
+    assert hass.states.get(COVER).attributes["current_position"] == 100
+
+
+async def test_waiting_for_device_causes_no_writes(hass: HomeAssistant, home: FakeHome, setup, freezer) -> None:
+    """Unreachable while settling: Recall looks again every few seconds, but nothing stored changes."""
+    await automation(hass, 40)
+    hass.states.async_set(COVER, "unavailable", {})
+    await wait(hass, freezer, 5)
+    manager = setup.runtime_data
+    with patch.object(manager._store, "async_delay_save", wraps=manager._store.async_delay_save) as save:
+        for _ in range(20):
+            await wait(hass, freezer, 15)
+        assert save.call_count == 0
+    # still watched: the end of the settling time or the device coming back finishes it
+    home.cover(40)
+    await wait(hass, freezer, 16)
+    assert manager.get("default", COVER).settled

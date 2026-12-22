@@ -132,7 +132,7 @@ Response: `{slots: {<slot>: {<entity_id>: {...}}}, count}` with the same fields 
 
 **Events**: `recall_skipped` carries `reason`, `detail` and `changed_by`; `recall_forgotten` carries `reason` (`action`, `restore`, `handed_over`, `expired`, `entity_removed`). Entities deleted from the entity registry are forgotten automatically.
 
-**Sensor attribute `slots`**: per entity `saved_state`, `saved` (short, e.g. `70 % · tilt 30 %`), `saved_at`, `expires_at`, `settled`, `expected_state`, `expected`, `changed_manually`, `changed_by` (`unknown` if it changed while Home Assistant was off), `changed_at` and `handed_over_to`.
+**Sensor attribute `slots`**: per entity `saved_state`, `saved` (short, e.g. `70 % · tilt 30 %`), `saved_at`, `expires_at`, `settled`, `expected_state`, `expected`, `changed_manually`, `changed_by` (`unknown` if nobody could see it: Home Assistant was off or the device unreachable), `changed_at` and `handed_over_to`.
 
 </details>
 
@@ -190,6 +190,34 @@ actions:
     - action: notify.mobile_app_phone
       data:
         message: "Blind left as it is, you moved it yourself."
+```
+
+</details>
+
+<details>
+<summary>Catch up when the device is back</summary>
+
+A blind that was unavailable when the movie ended stays remembered. This restores it as soon as it reports again, but only while the Apple TV is off:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: cover.living_room
+    from: unavailable
+conditions:
+  - condition: state
+    entity_id: media_player.apple_tv
+    state: "off"
+  - condition: recall.is_saved
+    target:
+      entity_id: cover.living_room
+    options:
+      slot: apple_tv
+actions:
+  - action: recall.restore
+    data:
+      slot: apple_tv
+      entity_id: cover.living_room
 ```
 
 </details>
@@ -291,7 +319,8 @@ States remembered by Saver are not taken over: switch automations at a moment no
 
 - **Buttons on the device itself** cannot be told apart from the device reporting its own travel. A change in the first seconds after `recall.save`, before the device is calm, is taken as the automation's target. Changes in the UI or by other automations are recognised at any time.
 - **A later step in a new run** of the same automation (another trigger) counts as a manual change. Call `recall.save` with `overwrite: false` right before it to register it as the automation's own.
-- **Saving an unavailable entity** is not possible (`missing` in the response).
+- **Saving an unavailable entity** is not possible (`missing` in the response). If none of the entities could be remembered, `recall.save` fails and the automation stops there; add `continue_on_error: true` to that step if the rest should run anyway.
+- **Restarts:** remembered states, expected states and expiry survive a restart. Until a device has reported back, a restore skips it as `unavailable` and keeps its state (see the example "Catch up when the device is back").
 - **Areas, devices and labels** include everything in them. Sensors and other entities Home Assistant cannot restore are remembered as well, but a restore skips them with `unsupported`. Target the entities you move if you do not want that.
 - **Languages:** English, German, French, Dutch, Spanish and Italian. Dates in the list of remembered states follow the language of your Home Assistant installation.
 - **Lights** remembered with a colour mode but without its value come back with on/off and brightness.

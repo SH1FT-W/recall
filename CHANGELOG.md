@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Nach einem HA-Neustart oder einem Ausfall des Geräts: Steht es danach anders als erwartet, nennt `changed_by` jetzt
+  `unknown` (niemand hat gesehen, wer es war) statt `device`. So stand es schon in der README, galt aber nur, wenn das
+  Gerät sich vor Recall zurückgemeldet hatte.
+- Weniger Schreiben: War eine gemerkte Entität beim Beruhigen nicht verfügbar oder lange in Fahrt, wurde bis zu zehn
+  Minuten lang alle 15 s `.storage/recall.snapshots` gespeichert und der Sensor geschrieben, ohne dass sich etwas
+  geändert hatte.
+- README: Beispiel „Catch up when the device is back“ (Wiederherstellen nachholen, wenn das Gerät zurück ist), Hinweise
+  zu Neustarts und dazu, dass `recall.save` den Ablauf abbricht, wenn sich nichts merken ließ (`continue_on_error`).
+
 ## 26.12.3 – 20.12.2026
 
 - `recall.restore` mit leerem Slot (meist ein Tippfehler im Namen): Das Detail nennt jetzt die Slots, in denen etwas
