@@ -12,14 +12,16 @@
 <meta property="og:title" content="Recall for Home Assistant">
 <meta property="og:description" content="Remember a state, restore it later, unless someone changed it by hand.">
 <meta property="og:image" content="https://sh1ft-w.github.io/recall/images/readme-title-social.png">
-<link rel="icon" href="logo.png">
+<link rel="icon" href="logo-128.png">
 <!-- Shared SH1FT-W design, version 2 (tokens, Archivo, navigation, light/dark, DE/EN, the lanes) -->
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-italic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
 <link rel="stylesheet" href="https://sh1ft-w.github.io/theme/v2/theme.css">
 <script src="https://sh1ft-w.github.io/theme/v2/theme.js"></script>
 <style>
 /* Recall-Palette: warmes Weiß bei Tag, tiefes Braun bei Nacht, Akzent #FF7A45 */
 :root {
-  --accent: #FF7A45; --accent-ink: #C9471A; --on-accent: #ffffff;
+  --accent: #FF7A45; --accent-ink: #AC3D16; --on-accent: #1E1410;
   --sea: #FF7A45; --sea-tint: rgba(255,122,69,0.10); --aqua: #FFA77F;
   --ch-w: #8FA3B1; --ch-b: #2F7FD8; --ch-g: #2FA36A; --ch-r: #E0584A;
   --font: "Archivo", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -34,7 +36,7 @@
   --radius: 26px; --radius-lg: 36px;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --accent: #FF7A45; --accent-ink: #FF9668; --on-accent: #ffffff;
+  --accent: #FF7A45; --accent-ink: #FF9668; --on-accent: #1E1410;
   --sea: #FF7A45; --sea-tint: rgba(255,122,69,0.14);
   --ch-w: #DCE6EC;
   --bg: #0C0907; --bg-2: #17110E; --card: #1E1612; --card-2: #271D18;
@@ -44,7 +46,7 @@
   --shadow: 0 14px 34px -16px rgba(0,0,0,0.6); --shadow-lg: 0 48px 100px -36px rgba(0,0,0,0.85);
 } }
 :root[data-theme="dark"] {
-  --accent: #FF7A45; --accent-ink: #FF9668; --on-accent: #ffffff;
+  --accent: #FF7A45; --accent-ink: #FF9668; --on-accent: #1E1410;
   --sea: #FF7A45; --sea-tint: rgba(255,122,69,0.14);
   --ch-w: #DCE6EC;
   --bg: #0C0907; --bg-2: #17110E; --card: #1E1612; --card-2: #271D18;
@@ -265,13 +267,14 @@ h1 em, h2 em { color: inherit !important; font-style: inherit; }
 @media (max-width: 900px) { .nav-links { display: none; } .nav > .iconbtn { margin-left: auto; } .nav > .btn, .nav .btn { margin-left: 0; } }
 @media (max-width: 480px) { .nav { gap: 6px; } .nav > .btn.small { padding: 0 10px; } }
 @media (max-width: 760px) { .tbl td:first-child { white-space: normal; } }
+@media (max-width: 359px) { .hero h1, .finale h2 { font-size: 28px; } .s-track b { font-size: 16px; } } /* long German words */
 </style>
 </head>
 
 
 <div class="navwrap">
   <nav class="nav" aria-label="Site">
-    <a class="brand" href="#top"><img src="logo.png" alt="">Recall</a>
+    <a class="brand" href="#top"><img src="logo-128.png" alt="" width="28" height="28">Recall</a>
     <div class="nav-links">
       <a href="#features"><span class="en">Features</span><span class="de">Funktionen</span></a>
       <a href="#how"><span class="en">How it works</span><span class="de">So funktioniert es</span></a>
@@ -291,7 +294,7 @@ h1 em, h2 em { color: inherit !important; font-style: inherit; }
 <section class="hero" id="top">
   <div class="wrap">
     <div>
-      <img class="mark" src="logo.png" alt="" width="64" height="64">
+      <img class="mark" src="logo-128.png" alt="" width="64" height="64">
       <h1><span class="en">Remember a state.<br>Restore it, unless you changed it.</span><span class="de">Zustand merken.<br>Zurück, außer du hast verstellt.</span></h1>
       <p class="lead reveal d2"><span class="en">Many automations change something for a while and put it back afterwards: <em>lights for a movie, blinds for the sun, the thermostat while a window is open, the speaker volume for an announcement</em>. Recall does that and <strong>notices when someone took over</strong>: what was moved by hand stays where it is. Named slots, survives restarts, a modern replacement for Saver.</span><span class="de">Viele Automationen verstellen etwas für eine Weile und stellen es danach zurück: <em>Licht für den Film, Jalousien gegen die Sonne, das Thermostat bei offenem Fenster, die Lautstärke für eine Durchsage</em>. Recall macht das und <strong>merkt, wenn jemand übernommen hat</strong>: Was von Hand verstellt wurde, bleibt, wo es ist. Benannte Slots, übersteht Neustarts, ein moderner Ersatz für Saver.</span></p>
       <div class="cta reveal d3">
@@ -326,7 +329,7 @@ h1 em, h2 em { color: inherit !important; font-style: inherit; }
       <div class="tile reveal d2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></div><h3><span class="en">Answers and events</span><span class="de">Antworten und Ereignisse</span></h3><p><span class="en">Every action returns what it did: restored, or skipped with a reason. Events for everything, plus the condition <code>recall.is_saved</code>.</span><span class="de">Jede Aktion sagt, was sie getan hat: zurückgestellt oder übersprungen mit Grund. Ereignisse für alles, dazu die Bedingung <code>recall.is_saved</code>.</span></p></div>
       <div class="tile reveal d1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></svg></div><h3><span class="en">A slot as a scene</span><span class="de">Ein Slot als Szene</span></h3><p><span class="en"><code>recall.create_scene</code> turns a slot into <code>scene.recall_&lt;name&gt;</code>, like <code>scene.create</code>. Dynamic until restart, the slot stays as it is.</span><span class="de"><code>recall.create_scene</code> macht aus einem Slot <code>scene.recall_&lt;name&gt;</code>, wie <code>scene.create</code>. Dynamisch bis zum Neustart, der Slot bleibt, wie er ist.</span></p></div>
     </div>
-    <p class="cap reveal"><span class="en"><b>New in 26.12:</b> <code>recall.list_saved</code> returns everything remembered as response data, plus French, Dutch, Spanish and Italian. Every change is in the <a href="https://github.com/SH1FT-W/recall/blob/main/CHANGELOG.md">changelog</a>.</span><span class="de"><b>Neu in 26.12:</b> <code>recall.list_saved</code> gibt alles Gemerkte als Antwortdaten zurück, dazu Französisch, Niederländisch, Spanisch und Italienisch. Jede Änderung steht im <a href="https://github.com/SH1FT-W/recall/blob/main/CHANGELOG.md">Changelog</a>.</span></p>
+    <p class="cap reveal"><span class="en"><b>New in 26.12:</b> <code>recall.list_saved</code> returns everything remembered as response data, the list of remembered states shows since when each slot is remembered, plus French, Dutch, Spanish and Italian. Every change is in the <a href="https://github.com/SH1FT-W/recall/blob/main/CHANGELOG.md">changelog</a>.</span><span class="de"><b>Neu in 26.12:</b> <code>recall.list_saved</code> gibt alles Gemerkte als Antwortdaten zurück, die Liste der gemerkten Zustände zeigt, seit wann jeder Slot gemerkt ist, dazu Französisch, Niederländisch, Spanisch und Italienisch. Jede Änderung steht im <a href="https://github.com/SH1FT-W/recall/blob/main/CHANGELOG.md">Changelog</a>.</span></p>
   </div>
 </section>
 
@@ -420,7 +423,7 @@ h1 em, h2 em { color: inherit !important; font-style: inherit; }
 
 <footer>
   <div class="wrap">
-    <span class="brand"><img src="logo.png" alt="">Recall</span>
+    <span class="brand"><img src="logo-128.png" alt="" width="28" height="28">Recall</span>
     <nav>
       <a href="https://github.com/SH1FT-W/recall#readme">README</a>
       <a href="https://github.com/SH1FT-W/recall/blob/main/CHANGELOG.md">Changelog</a>
@@ -454,7 +457,7 @@ h1 em, h2 em { color: inherit !important; font-style: inherit; }
     function show(v) { if (v && el) el.textContent = 'Version ' + v; }
     fetch('https://raw.githubusercontent.com/SH1FT-W/recall/main/custom_components/recall/manifest.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.version) show(String(j.version)); else throw 0; })
+      .then(function (j) { if (j && /^\d+\.\d+\.\d+$/.test(j.version)) show(String(j.version)); else throw 0; })
       .catch(function () {
         fetch('https://api.github.com/repos/SH1FT-W/recall/releases/latest')
           .then(function (r) { return r.ok ? r.json() : null; })
